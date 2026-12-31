@@ -1,0 +1,329 @@
+"""Applies a plan as one set and takes a set back as one set.
+
+Before the first note is touched, the old and the new bytes of all of them and a record of the set are outside the
+vault. So whatever happens then, it can be seen which notes are done, and every one can go back.
+"""
+import contextlib
+import datetime
+import json
+import os
+import re
+import shutil
+import stat
+import unicodedata
+from dataclasses import dataclass, field
+
+from . import files
+from .changes import edit, opcodes, rewrite
+from .place import Places
+from .problem import Problem, Stopped
+
+UNFINISHED = ("applying", "undoing")
+
+
+@dataclass
+class Step:
+    note: str      # as it is spelled on the disk
+    path: str
+    action: str
+    why: str
+    before: bytes  # None: there is no note
+    after: bytes
+    date: int = None
+    mode: int = None
+    notices: list = field(default_factory=list)
+
+
+@dataclass
+class Work:
+    plan: object
+    steps: list
+    notices: list
+    code: str
+
+
+@dataclass
+class Set:
+    id: str
+    title: str
+    made: str
+    state: str
+    notes: list
+
+
+class Guard:
+    def __init__(self, vault, keep=None):
+        self.vault = os.path.abspath(vault)
+        if not os.path.isdir(self.vault):
+            raise Problem(f"There is no folder here: {self.vault}")
+        self.keep = os.path.abspath(keep or self.vault.rstrip("/\\") + " - safe edits")
+        inside, outside = (os.path.normcase(os.path.realpath(p)) for p in (self.keep, self.vault))
+        if inside == outside or inside.startswith(outside.rstrip(os.sep) + os.sep):
+            raise Problem("The folder for undo has to be outside the vault.")
+
+    # Looking
+
+    def look(self, plan):
+        """Works out every note before and after. Writes nothing."""
+        places, steps, problems = Places(self.vault), [], []
+        for entry in plan.notes:
+            try:
+                steps.append(self._step(places, entry))
+            except OSError as e:
+                problems.append(f"{entry.note}: it cannot be read ({e.strerror})")
+            except Problem as e:
+                problems += [f"{entry.note}: {line}" for line in e.lines]
+        if problems:
+            raise Problem(*problems)
+        steps = [s for s in steps if s.before != s.after]
+        if not steps:
+            raise Problem("This plan changes nothing: the notes already are as it wants them.")
+        notices = list(plan.notices)
+        if len(steps) < len(plan.notes):
+            notices.append(f"{len(plan.notes) - len(steps)} of the notes in the plan already are as it wants them, so they are not shown.")
+        if not os.path.isdir(os.path.join(self.vault, ".obsidian")):
+            notices.append("This folder has no Obsidian settings in it. Is it really the vault?")
+        self._warn_about_links(steps)
+        what = [os.path.realpath(self.vault), plan.sha]
+        what += [part for s in steps for part in (s.note, _sha(s.before), _sha(s.after))]
+        code = files.sha(json.dumps(what).encode("utf-8"))[:8].upper()
+        return Work(plan, steps, notices, f"{code[:4]}-{code[4:]}")
+
+    def _step(self, places, entry):
+        path, note, there = places.find(entry.note)
+        if there and entry.action == "create":
+            raise Problem("there is already a note with this name")
+        if not there and entry.action != "create":
+            raise Problem("this note is not in the vault")
+        if not there:
+            return Step(note, path, entry.action, entry.why, None, entry.text.encode("utf-8"), notices=_warnings(note, "", entry.text))
+        before, info = files.read(path), os.stat(path)
+        if entry.fingerprint and entry.fingerprint != "sha256:" + files.sha(before):
+            raise Problem("this note has changed since the plan was made. Ask for a new plan")
+        after = {"edit": lambda: edit(before, entry.changes), "rewrite": lambda: rewrite(before, entry.text), "delete": lambda: None}[entry.action]()
+        notices = [] if after is None else _warnings(note, before.decode("utf-8"), after.decode("utf-8"))
+        if not entry.fingerprint:
+            notices.append("The plan has no fingerprint of this note, so nobody can tell whether the note changed since the plan was made.")
+        return Step(note, path, entry.action, entry.why, before, after, info.st_mtime_ns, stat.S_IMODE(info.st_mode), notices)
+
+    def _warn_about_links(self, steps):
+        gone = [s for s in steps if s.after is None and s.note.endswith(".md")]
+        if not gone:
+            return
+        mine = {s.path: s.after or b"" for s in steps}
+        counts = [0] * len(gone)
+        names = [re.compile(r"\[\[(?:[^\[\]|#]*/)?" + re.escape(_same(s.note.split("/")[-1][:-3])) + r"(?:\.md)?\s*[\]|#]") for s in gone]
+        for folder, below, found in os.walk(self.vault):
+            below[:] = [d for d in below if not d.startswith(".")]
+            for path in (os.path.join(folder, name) for name in found if name.endswith(".md")):
+                text = _same((mine[path] if path in mine else files.read(path) or b"").decode("utf-8", "replace"))
+                for i, name in enumerate(names):
+                    counts[i] += bool(name.search(text))
+        for step, count in zip(gone, counts):
+            if count:
+                step.notices.append(f"{count} other note{'s link' if count > 1 else ' links'} to it. Those links will lead nowhere.")
+
+    def already(self, plan):
+        """The set in which this very plan was applied, if all its notes still are as it left them."""
+        for s in reversed(self._records()):
+            if s["plan"] == plan.sha and s["state"] == "applied" and all(_sha(files.read(self._at(n))) == n["after"] for n in s["notes"]):
+                return s["id"]
+        return None
+
+    # Applying
+
+    def apply(self, plan, code):
+        with self.alone():
+            open_sets = [s for s in self._records() if s["state"] in UNFINISHED]
+            if open_sets:
+                raise Stopped(f"The last set, “{open_sets[0]['title']}”, was interrupted. Use undo first. Then this plan can be applied.")
+            work = self.look(plan)
+            if work.code != code:
+                raise Stopped("Not applied. A note or the plan has changed since this was approved, or the code is not the one from the preview. "
+                              "Look at a new preview.")
+            record = self._record(work)
+            return self._write(work, record)
+
+    def _record(self, work):
+        os.makedirs(os.path.join(self.keep, "sets"), exist_ok=True)
+        if os.stat(self.keep).st_dev != os.stat(self.vault).st_dev:
+            raise Problem(f"The folder for undo has to be on the same drive as the vault: {self.keep}")
+        numbers = [int(name[:4]) for name in os.listdir(self._sets()) if re.match(r"\d{4}$", name)]
+        record = {"format": "edit-set", "version": 1, "id": f"{max(numbers, default=0) + 1:04d}", "title": work.plan.title, "made_by": work.plan.made_by,
+                  "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha,
+                  "vault": self.vault, "folders": self._missing_folders(work.steps),
+                  "notes": [{"note": s.note, "action": s.action, "why": s.why, "before": _sha(s.before), "after": _sha(s.after),
+                             "date": s.date, "mode": s.mode} for s in work.steps]}
+        folder = os.path.join(self._sets(), record["id"])
+        os.makedirs(folder)
+        files.keep_whole(os.path.join(folder, "plan.json"), work.plan.raw)
+        for i, s in enumerate(work.steps):
+            for name, data in (("before", s.before), ("after", s.after)):
+                if data is not None:
+                    files.keep_whole(self._copy(record, i, name), data)
+        self._save(record)  # last: without this file the set does not exist
+        return record
+
+    def _write(self, work, record):
+        why = None
+        done = []
+        try:
+            for folder in record["folders"]:
+                os.makedirs(os.path.join(self.vault, *folder.split("/")), exist_ok=True)
+            for s in work.steps:
+                name = s.note
+                files.put(s.path, s.after, s.before, self.keep)
+                done.append(s)
+        except files.Changed:
+            why = f"{name} was changed by somebody else at this moment."
+        except OSError as e:
+            why = f"{name if len(done) < len(work.steps) else 'A folder'} could not be written ({e.strerror}). Close programs that use it."
+        if why is None:
+            self._save(record, "applied")
+            return record["id"]
+        changed, stuck = self._back(record, [i for i in range(len(done))])
+        if stuck:
+            raise Stopped(f"Not applied. {why}", f"These notes could not go back yet: {', '.join(stuck)}. Use undo to finish that.")
+        if changed:
+            self._save(record, "partly undone")
+            raise Stopped(f"Not applied. {why}", "The other notes are as they were, except these, which were edited in the meantime and keep both "
+                          f"the edit and the change from the plan: {', '.join(changed)}.",
+                          f"How they were before is in {os.path.join(self._sets(), record['id'])}")
+        shutil.rmtree(os.path.join(self._sets(), record["id"]))
+        raise Stopped(f"Not applied. {why} Nothing was changed.")
+
+    # Taking back
+
+    def undo(self, id=None, leave_changed=False):
+        """Takes a whole set back, the last one if none is named. Gives the notes that were left alone."""
+        with self.alone():
+            records = self._records()
+            unfinished = [s for s in records if s["state"] in UNFINISHED]
+            can = unfinished or [s for s in records if s["state"] == "applied"]
+            if id is not None:
+                can = [s for s in can if s["id"] == str(id).zfill(4)]
+            if not can:
+                raise Problem("There is nothing to undo." if id is None else f"There is no set {id} that could be taken back now.")
+            record = can[-1]
+            changed = [n["note"] for n in record["notes"] if _sha(files.read(self._at(n))) not in (n["before"], n["after"])]
+            if changed and not leave_changed:
+                raise Stopped(f"Not undone, and nothing was touched. These notes were changed after the set “{record['title']}”: {', '.join(changed)}.",
+                              "If a newer set changed them, undo that one first. Or take back all the others and leave these as they are.")
+            self._save(record, "undoing")
+            late, stuck = self._back(record, [i for i, n in enumerate(record["notes"]) if n["note"] not in changed])
+            if stuck:
+                raise Stopped(f"Not finished. These notes could not be written: {', '.join(stuck)}. Close programs that use them and use undo again.")
+            left = changed + late
+            self._save(record, "partly undone" if left else "undone")
+            return left
+
+    def _back(self, record, numbers):
+        """Notes back to how they were, the last one first. Gives those that somebody edited and those that could not be written."""
+        changed, stuck = [], []
+        for i in reversed(numbers):
+            n = record["notes"][i]
+            try:
+                path = self._at(n)
+                if _sha(files.read(path)) == n["before"]:
+                    continue
+                before, after = (files.read(self._copy(record, i, name)) if n[name] else None for name in ("before", "after"))
+                if (_sha(before), _sha(after)) != (n["before"], n["after"]):
+                    raise OSError(0, "its copy is damaged")
+                if before is not None:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                files.put(path, before, after, self.keep, n["date"], n["mode"])
+            except files.Changed:
+                changed.append(n["note"])
+            except OSError:
+                stuck.append(n["note"])
+        for folder in reversed(record["folders"]):
+            with contextlib.suppress(OSError):
+                os.rmdir(os.path.join(self.vault, *folder.split("/")))
+        return changed, stuck
+
+    # The records
+
+    def history(self):
+        return [Set(s["id"], s["title"], s["made"], "unfinished" if s["state"] in UNFINISHED else s["state"], [n["note"] for n in s["notes"]])
+                for s in self._records()]
+
+    def _records(self):
+        found = []
+        for name in sorted(os.listdir(self._sets())) if os.path.isdir(self._sets()) else []:
+            data = files.read(os.path.join(self._sets(), name, "set.json"))
+            if data is not None:
+                try:
+                    found.append(json.loads(data))
+                except ValueError:
+                    raise Problem(f"The record of set {name} is damaged: {os.path.join(self._sets(), name)}") from None
+        return found
+
+    def _save(self, record, state=None):
+        record["state"] = state or record["state"]
+        files.keep_whole(os.path.join(self._sets(), record["id"], "set.json"), json.dumps(record, ensure_ascii=False, indent=1).encode("utf-8"))
+
+    def _sets(self):
+        return os.path.join(self.keep, "sets")
+
+    def _copy(self, record, number, name):
+        return os.path.join(self._sets(), record["id"], f"{number + 1} {name}{os.path.splitext(record['notes'][number]['note'])[1]}")
+
+    def _at(self, n):
+        return os.path.join(self.vault, *n["note"].split("/"))
+
+    def _missing_folders(self, steps):
+        found = []
+        for s in steps:
+            parts = s.note.split("/")[:-1]
+            for i in range(1, len(parts) + 1):
+                folder = "/".join(parts[:i])
+                if folder not in found and not os.path.isdir(os.path.join(self.vault, *parts[:i])):
+                    found.append(folder)
+        return found
+
+    @contextlib.contextmanager
+    def alone(self):
+        """Only one guard at a time works on a vault. The computer lets go of the lock by itself if the program ends."""
+        os.makedirs(self.keep, exist_ok=True)
+        with open(os.path.join(self.keep, "lock"), "a+b") as f:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                raise Stopped("The safe-edit guard is already running for this vault.") from None
+            try:
+                yield
+            finally:
+                if os.name == "nt":
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _sha(data):
+    return None if data is None else files.sha(data)
+
+
+def _same(text):
+    return unicodedata.normalize("NFC", text).casefold()
+
+
+def _warnings(note, before, after):
+    """What is easily missed in a preview."""
+    found = []
+    if note.split("/")[-1].casefold() in ("claude.md", "agents.md"):
+        found.append("This note holds the rules for Claude. A change here changes how Claude works with the vault.")
+    old = before.replace("\r\n", "\n").split("\n")
+    gone = sum(b - a for kind, a, b, _, _ in opcodes(old, after.replace("\r\n", "\n").split("\n")) if kind in ("delete", "replace"))
+    if len(old) > 2 and gone * 2 > len(old):
+        found.append("It takes away most of the old text.")
+    hidden = [c for c in set(after) if unicodedata.category(c) == "Cf" and c != "\u200d" and after.count(c) > before.count(c)]
+    if hidden:
+        found.append(f"It adds signs that cannot be seen: {', '.join(sorted(f'U+{ord(c):04X}' for c in hidden))}.")
+    if any(after.count(sign) > before.count(sign) for sign in ("%%", "<!--")):
+        found.append("It adds a comment, which Obsidian does not show when you read the note.")
+    return found
