@@ -154,6 +154,14 @@ class Look(VaultTest):
         self.assertEqual(len(set(codes)), 3)
         self.assertRegex(codes[0], r"^[0-9A-F]{4}-[0-9A-F]{4}$")
 
+    def test_new_notes_come_first_and_deletions_last(self):
+        """So a link in a changed note never leads nowhere, not even if applying is cut in the middle."""
+        mark = "sha256:" + hashlib.sha256(self.read("index.md").encode()).hexdigest()
+        work = self.guard.look(self.plan({"note": "index.md", "action": "delete", "fingerprint": mark},
+                                         {"note": "log.md", "action": "edit", "changes": [{"at_end": "[[New]]"}]},
+                                         {"note": "New.md", "action": "create", "text": "x"}))
+        self.assertEqual([s.note for s in work.steps], ["New.md", "log.md", "index.md"])
+
     def test_warnings(self):
         def said(*notes):
             return " ".join(n for s in self.guard.look(self.plan(*notes)).steps for n in s.notices)

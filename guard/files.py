@@ -2,6 +2,7 @@
 
 Half-written files are kept outside the vault, so an interruption leaves nothing in it.
 """
+import errno
 import hashlib
 import os
 import stat
@@ -46,6 +47,8 @@ def put(path, new, old, keep, date=None, mode=None):
     """
     ready, held = os.path.join(keep, "ready.tmp"), os.path.join(keep, "held.tmp")
     _remove(ready, held)
+    if old is not None and os.path.exists(path) and not os.access(path, os.W_OK):
+        raise PermissionError(errno.EACCES, "it is marked as read-only", path)
     try:
         if new is not None:
             _write(ready, new)

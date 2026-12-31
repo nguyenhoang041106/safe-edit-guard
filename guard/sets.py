@@ -76,6 +76,7 @@ class Guard:
         if problems:
             raise Problem(*problems)
         steps = [s for s in steps if s.before != s.after]
+        steps.sort(key=lambda s: (s.after is None) - (s.before is None))  # new notes first, so no link leads nowhere for a moment
         if not steps:
             raise Problem("This plan changes nothing: the notes already are as it wants them.")
         notices = list(plan.notices)

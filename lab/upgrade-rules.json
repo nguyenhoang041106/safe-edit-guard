@@ -1,0 +1,8 @@
+{
+  "upgrade": "Safe-edit guard, with the plan that lab/drive.py writes",
+  "may_add": ["wiki/claude/Lab set.md"],
+  "may_extend": ["log.md", "index.md", "wiki/projects/**", "wiki/me/**"],
+  "may_set_properties": ["lab_checked"],
+  "may_change": ["wiki/music/**"],
+  "may_remove": ["inbox/**", "wiki/concepts/**"]
+}

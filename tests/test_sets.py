@@ -317,6 +317,13 @@ class Put(VaultTest):
             files.put(path, b"new", None, self.keep)
         self.assertEqual(self.read("new.md"), "mine")
 
+    def test_a_file_marked_as_read_only_is_left_alone(self):
+        # The tests may run as an administrator, who may write everything. So the answer of the computer is played.
+        with mock.patch("os.access", return_value=False), self.assertRaisesRegex(OSError, "read-only"):
+            files.put(self.at("log.md"), b"new", self.read("log.md").encode(), self.folder)
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n")
+        self.assertFalse([n for n in os.listdir(self.folder) if n.endswith(".tmp")])
+
     def test_the_rights_of_a_file_stay(self):
         os.chmod(self.path, 0o640)
         files.put(self.path, b"new", self.read("log.md").encode(), self.keep)
