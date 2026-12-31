@@ -43,6 +43,12 @@ class Merge(unittest.TestCase):
         self.assertEqual(merge("a", "a\nmine", "a"), "a\nmine")
         self.assertEqual(merge("", "mine\n", ""), "mine\n")
 
+    def test_the_last_lines_go_while_a_line_comes_after_them(self):
+        self.assertEqual(merge("a\n\nset\n", "a\n", "a\n\nset\nhand\n"), "a\nhand\n")
+
+    def test_the_first_lines_go_while_a_line_comes_before_them(self):
+        self.assertEqual(merge("x\nset\nx\na\n", "x\na\n", "hand\nx\nset\nx\na\n"), "hand\nx\na\n")
+
     def test_no_line_of_mine_is_ever_lost(self):
         """Every line that only my side has is in the result, whatever the other side does."""
         chance = random.Random(7)

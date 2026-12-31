@@ -16,6 +16,10 @@ class Clash(Exception):
 
 def merge(base, mine, other):
     base, mine, other = (text.split("\n") for text in (base, mine, other))
+    last = []
+    while base and mine and other and base[-1] == mine[-1] == other[-1]:  # so that a line written at the end stands behind what goes
+        last.insert(0, base[-1])
+        del base[-1], mine[-1], other[-1]
     edits = sorted([(*e, 0) for e in _edits(base, mine)] + [(*e, 1) for e in _edits(base, other)], key=lambda e: (e[0], e[1], e[3]))
     out, at, before = [], 0, None
     for i, (start, end, new, side) in enumerate(edits):
@@ -26,7 +30,7 @@ def merge(base, mine, other):
             raise Clash([line for e in touched for line in (e[2] or base[e[0]:e[1]])])
         out += base[at:start] + new
         at, before = end, (start, end, new, side)
-    return "\n".join(out + base[at:])
+    return "\n".join(out + base[at:] + last)
 
 
 def _edits(base, new):
