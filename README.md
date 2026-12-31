@@ -1,6 +1,6 @@
 # Safe-edit guard
 
-Version 1.0.0, 31 December 2026.
+Version 1.0.1, 1 January 2027.
 
 An AI writes down all the changes it wants to make to your Obsidian notes as one plan. The guard shows you every line,
 applies what you tick as one set, and takes the whole set back if you change your mind. If you wrote in a note since
@@ -8,7 +8,7 @@ the plan was made, it shows how both fit together, or names what does not fit.
 
 It installs nothing and needs no internet. It needs Python 3.10 or newer, which Thonny brings along.
 
-It was built and tested on Linux with made-up vaults. **On Windows, try it with the made-up vault first, then with a copy of
+It was tested on Linux and on a Windows test machine of GitHub, with made-up vaults. **On your laptop, try it with the made-up vault first, then with a copy of
 your vault, and only then with the vault itself.** Keep a backup of the vault in any case.
 
 ## Try it on Windows, in five minutes

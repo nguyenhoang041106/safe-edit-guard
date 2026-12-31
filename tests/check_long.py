@@ -8,7 +8,6 @@
 import os
 import random
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -158,7 +157,7 @@ def killed(rng, until):
         run = subprocess.Popen([sys.executable, "-c", KILLED, os.path.dirname(os.path.dirname(os.path.abspath(__file__))), vault], stdout=subprocess.PIPE)
         run.stdout.readline()
         time.sleep(rng.random() * 0.6)
-        run.send_signal(signal.SIGKILL)
+        run.kill()
         run.communicate()
         count += 1
         last = guard.history()[-1].state if guard.history() else ""
@@ -184,8 +183,11 @@ def busy_note(rng, until):
             time.sleep(rng.random() * 0.12)
             mine = f"- by hand {len(saved)}\n"
             data = (read(path) or b"").decode("utf-8") + mine
-            with open(path, "wb") as f:  # as Obsidian does: the same file gets new contents
-                f.write(data.encode("utf-8"))
+            try:
+                with open(path, "wb") as f:  # as Obsidian does: the same file gets new contents
+                    f.write(data.encode("utf-8"))
+            except PermissionError:  # Windows, while the guard swaps the file. Nothing was saved, so nothing can be lost
+                continue
             saved.append(mine)
             time.sleep(0.05)  # by then the guard has looked again and put a late save back
             if mine not in (read(path) or b"").decode("utf-8"):

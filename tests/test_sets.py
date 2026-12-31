@@ -438,8 +438,26 @@ class Put(VaultTest):
 
     def test_the_rights_of_a_file_stay(self):
         os.chmod(self.path, 0o640)
+        rights = os.stat(self.path).st_mode  # Windows keeps only whether a file is read-only
         files.put(self.path, b"new", self.read("log.md").encode(), self.keep)
-        self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o640)
+        self.assertEqual(os.stat(self.path).st_mode, rights)
+
+    @unittest.skipUnless(os.name == "nt", "only Windows keeps this date")
+    def test_the_created_date_stays(self):
+        long_ago = 1_600_000_000_000_000_000
+        files.set_made_at(self.path, long_ago)
+        self.assertEqual(files.made_at(self.path), long_ago)
+        files.put(self.path, b"new", self.read("log.md").encode(), self.keep)
+        self.assertEqual((self.read("log.md"), files.made_at(self.path)), ("new", long_ago))
+
+    @unittest.skipUnless(os.name == "nt", "only Windows refuses this")
+    def test_a_file_that_is_really_held_open(self):
+        text = self.read("log.md")
+        with open(self.path, "rb"), self.assertRaises(PermissionError):
+            files.put(self.path, b"new", text.encode(), self.keep)
+        self.assertEqual(self.read("log.md"), text)
+        files.put(self.path, b"new", text.encode(), self.keep)
+        self.assertEqual(self.read("log.md"), "new")
 
 
 

@@ -238,3 +238,9 @@ test_what_does_not_fit_is_told (tests.test_window.WindowTest.test_what_does_not_
 Ran 233 tests in 33.360s
 
 OK
+
+== Windows test machine of GitHub, Python 3.10, 1 January 2027, version 1.0.1
+----------------------------------------------------------------------
+Ran 235 tests in 56.030s
+
+OK

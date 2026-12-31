@@ -1,6 +1,6 @@
 # Progress
 
-**31 December 2026: all three batches are done, version 1.0.0.**
+**31 December 2026: all three batches are done, version 1.0.0. 1 January 2027: checked on Windows, tests corrected, version 1.0.1.**
 
 ## Rules of the project
 
@@ -34,7 +34,7 @@
 
 ## Left
 
-- The first try on Windows and with Obsidian, on the made-up vault and then on a copy
+- The first try on the laptop and with Obsidian, on the made-up vault and then on a copy
 - Hoàng decides whether some kinds of change may skip approval later
 
 ## Good to know
