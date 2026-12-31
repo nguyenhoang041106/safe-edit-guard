@@ -5,7 +5,7 @@ import pathlib
 import webbrowser
 
 from . import VERSION, files
-from .commands import describe, read_plan, taken_back
+from .commands import describe, read_plan, rescued, taken_back
 from .preview import as_text, save_page, show
 from .problem import Problem, Stopped
 from .sets import Guard
@@ -23,6 +23,8 @@ def ask(settings, answer, say, open_page):
         while True:
             if any(s.state == "unfinished" for s in guard.history()):
                 say("", "The last set was interrupted. Choose 2 to take it back.")
+            for line in rescued(guard):
+                say(line)
             say("\n1  Show a plan, and apply it if you say yes\n2  Take the last set back\n3  Show the history\n4  Quit")
             choice = answer("Your choice: ").strip()
             if choice == "4":

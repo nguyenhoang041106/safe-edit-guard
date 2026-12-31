@@ -122,9 +122,16 @@ def taken_back(back):
 
 
 def _history(args):
-    sets = Guard(args.vault, args.keep).history()
+    guard = Guard(args.vault, args.keep)
+    sets = guard.history()
     print("\n".join(describe(s) for s in sets) or "No set was applied yet.")
+    for line in rescued(guard):
+        print(line)
     return DONE
+
+
+def rescued(guard):
+    return [show(f"This version of a note was saved in the middle of an interruption, and only this copy has it: {path}") for path in guard.rescued()]
 
 
 def describe(s):

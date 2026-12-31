@@ -5,7 +5,10 @@ import tempfile
 import unittest
 
 from guard.plan import load
+from guard import files
 from guard.sets import Guard
+
+files.WAITS = (0.001,) * 4  # the tests need not wait
 
 
 class VaultTest(unittest.TestCase):

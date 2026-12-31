@@ -34,6 +34,7 @@ class Step:
     mode: int = None
     notices: list = field(default_factory=list)
     number: int = 0
+    created: int = None
     parts: list = field(default_factory=list)  # the number of each change and what it does
 
 
@@ -117,6 +118,8 @@ class Guard:
         if not there and entry.action != "create":
             raise Problem("this note is not in the vault")
         if not there:
+            if long := files.too_long(path):
+                raise Problem(long)
             return Step(note, path, entry.action, entry.why, None, entry.text.encode("utf-8"), notices=_warnings(note, "", entry.text))
         before, info = files.read(path), os.stat(path)
         changed = bool(entry.fingerprint) and entry.fingerprint != "sha256:" + files.sha(before)
@@ -126,7 +129,7 @@ class Guard:
             notices.append("This note has changed since the plan was made. The plan still fits it, and this is how both would look together. Look at it closely.")
         if not entry.fingerprint:
             notices.append("The plan has no fingerprint of this note, so nobody can tell whether the note changed since the plan was made.")
-        return Step(note, path, entry.action, entry.why, before, after, info.st_mtime_ns, stat.S_IMODE(info.st_mode), notices)
+        return Step(note, path, entry.action, entry.why, before, after, info.st_mtime_ns, stat.S_IMODE(info.st_mode), notices, created=files.made_at(path))
 
     def _changed(self, entry, before):
         """The plan fitted to a note that is not the one it was made for."""
@@ -205,7 +208,7 @@ class Guard:
                   "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha, "left_out": work.plan.left_out,
                   "vault": self.vault, "folders": self._missing_folders(work.steps),
                   "notes": [{"note": s.note, "action": s.action, "why": s.why, "before": _sha(s.before), "after": _sha(s.after),
-                             "date": s.date, "mode": s.mode} for s in work.steps]}
+                             "date": s.date, "mode": s.mode, "created": s.created} for s in work.steps]}
         folder = os.path.join(self._sets(), record["id"])
         os.makedirs(folder)
         files.keep_whole(os.path.join(folder, "plan.json"), work.plan.raw)
@@ -330,7 +333,7 @@ class Guard:
                         self._save(record)
                     if want is not None:
                         os.makedirs(os.path.dirname(path), exist_ok=True)
-                    files.put(path, want, now, self.keep, None if later else n["date"], n["mode"])
+                    files.put(path, want, now, self.keep, None if later else n["date"], n["mode"], n.get("created"))
                     break
                 except files.Changed:
                     continue
@@ -346,6 +349,25 @@ class Guard:
             with contextlib.suppress(OSError):
                 os.rmdir(os.path.join(self.vault, *folder.split("/")))
         return left, [n["note"] for n in record["notes"] if n["note"] in joined and n["note"] not in left], stuck
+
+    # What an interruption left behind
+
+    def tidy(self):
+        """Clears the folder for undo. A late save of a note that nobody else has is kept under the name “rescued”."""
+        left = [n for n in os.listdir(self.keep) if n.endswith(".tmp") and n.startswith(("ready ", "held "))]
+        if any(n.startswith("held ") for n in left):
+            known = {n.get(what) for s in self._records() for n in s["notes"] for what in ("before", "after", "now", "joined")}
+        for name in left:
+            path = os.path.join(self.keep, name)
+            with contextlib.suppress(OSError):
+                if name.startswith("ready ") or _sha(files.read(path)) in known:
+                    files.drop(path)
+                else:
+                    os.replace(path, os.path.join(self.keep, "rescued" + name[4:-4]))
+
+    def rescued(self):
+        names = sorted(os.listdir(self.keep)) if os.path.isdir(self.keep) else []
+        return [os.path.join(self.keep, n) for n in names if n.startswith("rescued ")]
 
     # The records
 
@@ -403,6 +425,7 @@ class Guard:
             except OSError:
                 raise Stopped("The safe-edit guard is already running for this vault.") from None
             try:
+                self.tidy()
                 yield
             finally:
                 if os.name == "nt":
