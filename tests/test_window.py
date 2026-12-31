@@ -91,6 +91,15 @@ class WindowTest(VaultTest):
         self.assertEqual(self.state(), before)
         self.assertFalse(self.usable("undo"))
 
+    def test_it_says_that_it_is_at_work(self):
+        self.open()
+        seen, do = [], self.window.desk.apply
+        self.window.desk.apply = lambda: seen.append((self.window.sum.cget("text"), self.window.root.cget("cursor"))) or do()
+        self.person.answers.append(True)
+        self.press("apply")
+        self.assertEqual(seen, [("Applying…", "watch")])
+        self.assertEqual(self.window.root.cget("cursor"), "")
+
     def test_no_changes_nothing(self):
         self.open()
         before = self.state()

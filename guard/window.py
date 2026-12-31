@@ -218,6 +218,17 @@ class Window:
         except (Problem, OSError) as e:
             self.ask.tell(title, _brief(e))
 
+    @contextlib.contextmanager
+    def _busy(self, text):
+        """A large set takes some seconds, and the window cannot be used meanwhile."""
+        self.sum.configure(text=text)
+        self.root.configure(cursor="watch")
+        self.root.update_idletasks()
+        try:
+            yield
+        finally:
+            self.root.configure(cursor="")
+
     def _use(self, vault):
         self.desk.open_vault(vault)
         remember(self.settings, self.desk.guard.vault)
@@ -243,7 +254,8 @@ class Window:
             return
         said = []
         with self._telling("Not applied"):
-            number = self.desk.apply()
+            with self._busy("Applying…"):
+                number = self.desk.apply()
             if number:
                 said = [f"Applied as set {number}: {summary(work)}.", "“Take the last set back” undoes all of it."]
             else:
@@ -257,13 +269,15 @@ class Window:
         said = []
         with self._telling("Not taken back"):
             try:
-                back = self.desk.undo(last.id)
+                with self._busy("Taking it back…"):
+                    back = self.desk.undo(last.id)
             except Stopped as e:
                 if not e.lines[0].startswith("Not undone"):
                     raise
                 if not self.ask.yes("Some notes cannot go back", _brief(e) + "\n\nLeave these as they are and take back the others?"):
                     return
-                back = self.desk.undo(last.id, leave_changed=True)
+                with self._busy("Taking it back…"):
+                    back = self.desk.undo(last.id, leave_changed=True)
             said = [taken_back(back)]
         self._show(*said)
 
