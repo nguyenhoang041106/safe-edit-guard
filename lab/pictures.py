@@ -51,10 +51,10 @@ def main():
 
     window.buttons["vault"].invoke()
     window.buttons["plan"].invoke()
-    picture("1 the plan")
+    picture("1-the-plan")
     window._tick("1.2")
     window._tick("5.")
-    picture("2 two parts left out")
+    picture("2-two-parts-left-out")
     with open(os.path.join(vault, "log.md"), "a", encoding="utf-8") as f:
         f.write("- 2026-12-31 Written by hand after the plan was made.\n")
     os.remove(os.path.join(vault, "inbox", "old idea.md"))
@@ -62,9 +62,9 @@ def main():
     window._show()
     window.list.selection_set("4.")
     root.update()
-    picture("3 a note that changed meanwhile")
+    picture("3-changed-meanwhile")
     window.buttons["apply"].invoke()
-    picture("4 applied")
+    picture("4-applied")
     shutil.rmtree(folder)
 
 
