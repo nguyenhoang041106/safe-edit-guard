@@ -1,8 +1,8 @@
 {
  "verdict": "look",
  "facts": {
-  "Command": "python3 /root/trials/run/lab/drive.py {vault} --keep {work}",
-  "Undo": "python3 /root/trials/run/lab/drive.py {vault} --keep {work} --undo",
+  "Command": "python3 /root/work/seg/lab/drive.py {vault} --keep {work}",
+  "Undo": "python3 /root/work/seg/lab/drive.py {vault} --keep {work} --undo",
   "Upgrade rules": "Safe-edit guard, with the plan that lab/drive.py writes",
   "Vaults": "size normal, number 1",
   "Computer": "Linux 6.18.44-fc-v5796, Python 3.13.18"
@@ -19,7 +19,7 @@
     }
    ],
    "kept": [
-    "/root/trials/trial1/vaults/01 once"
+    "/root/work/lab/b2-1/vaults/01 once"
    ],
    "comparisons": [
     {
@@ -27,8 +27,8 @@
      "times": 1,
      "verdict": "expected",
      "facts": {
-      "Before": "Made-up vault, 619 files, read 2026-12-31 14:01",
-      "After": "Made-up vault, 617 files, read 2026-12-31 14:01",
+      "Before": "Made-up vault, 619 files, read 2026-12-31 14:19",
+      "After": "Made-up vault, 617 files, read 2026-12-31 14:19",
       "Upgrade rules": "Safe-edit guard, with the plan that lab/drive.py writes",
       "Files": "569 the same, 47 changed, 1 new, 3 gone",
       "Older problems": "4 links led nowhere before the upgrade already. They are not counted."
@@ -728,7 +728,7 @@
     }
    ],
    "kept": [
-    "/root/trials/trial1/vaults/06 undo later"
+    "/root/work/lab/b2-1/vaults/06 undo later"
    ],
    "comparisons": []
   },
@@ -739,7 +739,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It ran through: 643 files, 1.7 seconds."
+     "text": "It ran through: 643 files, 1.8 seconds."
     }
    ],
    "kept": [],

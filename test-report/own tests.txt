@@ -44,22 +44,70 @@ test_apply_needs_the_code (tests.test_commands.Commands.test_apply_needs_the_cod
 test_as_a_program_with_letters_the_window_does_not_know (tests.test_commands.Commands.test_as_a_program_with_letters_the_window_does_not_know) ... ok
 test_bad_input_is_told_in_words (tests.test_commands.Commands.test_bad_input_is_told_in_words) ... ok
 test_fingerprint_and_make (tests.test_commands.Commands.test_fingerprint_and_make) ... ok
+test_parts_can_be_left_out (tests.test_commands.Commands.test_parts_can_be_left_out) ... ok
 test_preview_apply_history_undo (tests.test_commands.Commands.test_preview_apply_history_undo) ... ok
 test_undo_can_leave_what_was_changed_since (tests.test_commands.Commands.test_undo_can_leave_what_was_changed_since) ... ok
 test_a_closed_window_ends_quietly (tests.test_commands.Questions.test_a_closed_window_ends_quietly) ... ok
-test_a_note_that_changes_while_the_person_reads_stops_it (tests.test_commands.Questions.test_a_note_that_changes_while_the_person_reads_stops_it) ... ok
+test_a_note_that_changes_while_the_person_reads_is_shown_again (tests.test_commands.Questions.test_a_note_that_changes_while_the_person_reads_is_shown_again) ... ok
+test_a_plan_of_which_nothing_fits (tests.test_commands.Questions.test_a_plan_of_which_nothing_fits) ... ok
 test_a_plan_that_does_not_fit_says_that_nothing_was_changed (tests.test_commands.Questions.test_a_plan_that_does_not_fit_says_that_nothing_was_changed) ... ok
+test_and_is_not_changed_without_a_new_yes (tests.test_commands.Questions.test_and_is_not_changed_without_a_new_yes) ... ok
 test_anything_but_yes_changes_nothing (tests.test_commands.Questions.test_anything_but_yes_changes_nothing) ... ok
 test_apply_after_yes_then_undo (tests.test_commands.Questions.test_apply_after_yes_then_undo) ... ok
 test_mistakes_are_asked_again (tests.test_commands.Questions.test_mistakes_are_asked_again) ... ok
 test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes (tests.test_commands.Questions.test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes) ... ok
+test_the_rest_of_such_a_plan_can_be_applied (tests.test_commands.Questions.test_the_rest_of_such_a_plan_can_be_applied) ... ok
 test_undo_names_notes_changed_since_and_offers_to_leave_them (tests.test_commands.Questions.test_undo_names_notes_changed_since_and_offers_to_leave_them) ... ok
+test_a_copy_that_cannot_be_removed_does_not_spoil_a_replacement_that_worked (tests.test_files.Busy.test_a_copy_that_cannot_be_removed_does_not_spoil_a_replacement_that_worked) ... ok
+test_a_deleted_note_that_is_saved_twice_at_that_moment_keeps_both (tests.test_files.Busy.test_a_deleted_note_that_is_saved_twice_at_that_moment_keeps_both) ... ok
+test_a_drive_without_second_names_works_too (tests.test_files.Busy.test_a_drive_without_second_names_works_too) ... ok
+test_a_note_that_is_saved_while_it_waits_is_not_overwritten (tests.test_files.Busy.test_a_note_that_is_saved_while_it_waits_is_not_overwritten) ... ok
+test_gives_up_after_a_while_and_the_note_is_as_before (tests.test_files.Busy.test_gives_up_after_a_while_and_the_note_is_as_before) ... ok
+test_reading_waits_too (tests.test_files.Busy.test_reading_waits_too) ... ok
+test_the_whole_set_on_such_a_drive (tests.test_files.Busy.test_the_whole_set_on_such_a_drive) ... ok
+test_waits_for_a_program_that_lets_go (tests.test_files.Busy.test_waits_for_a_program_that_lets_go) ... ok
+test_a_version_nobody_else_has_is_kept_and_named (tests.test_files.LateSave.test_a_version_nobody_else_has_is_kept_and_named) ... ok
+test_a_version_that_a_set_has_anyway_is_cleared_away (tests.test_files.LateSave.test_a_version_that_a_set_has_anyway_is_cleared_away) ... ok
+test_nothing_is_thrown_away_if_the_records_cannot_be_read (tests.test_files.LateSave.test_nothing_is_thrown_away_if_the_records_cannot_be_read) ... ok
+test_a_new_name_that_is_too_long_for_windows (tests.test_files.Windows.test_a_new_name_that_is_too_long_for_windows) ... ok
+test_the_date_a_file_was_made_is_handed_over_for_changed_and_for_restored_notes (tests.test_files.Windows.test_the_date_a_file_was_made_is_handed_over_for_changed_and_for_restored_notes) ... ok
+test_the_time_a_file_was_made_in_the_way_windows_counts (tests.test_files.Windows.test_the_time_a_file_was_made_in_the_way_windows_counts) ... ok
+test_the_text_it_was_made_from_has_to_be_text (tests.test_fit.Base.test_the_text_it_was_made_from_has_to_be_text) ... ok
+test_a_change_that_no_longer_fits_is_a_conflict_with_its_number (tests.test_fit.Fit.test_a_change_that_no_longer_fits_is_a_conflict_with_its_number) ... ok
+test_a_plan_that_was_applied_before_is_not_quietly_added_a_second_time (tests.test_fit.Fit.test_a_plan_that_was_applied_before_is_not_quietly_added_a_second_time) ... ok
+test_a_rewritten_note_is_joined_line_by_line_if_the_plan_holds_the_text_it_was_made_from (tests.test_fit.Fit.test_a_rewritten_note_is_joined_line_by_line_if_the_plan_holds_the_text_it_was_made_from) ... ok
+test_a_rewritten_note_where_both_changed_the_same_line_is_a_conflict (tests.test_fit.Fit.test_a_rewritten_note_where_both_changed_the_same_line_is_a_conflict) ... ok
+test_an_unchanged_note_gets_no_such_notice (tests.test_fit.Fit.test_an_unchanged_note_gets_no_such_notice) ... ok
+test_changes_that_still_fit_are_kept_together_with_the_new_lines (tests.test_fit.Fit.test_changes_that_still_fit_are_kept_together_with_the_new_lines) ... ok
+test_without_that_text_a_rewritten_or_deleted_note_needs_a_new_plan (tests.test_fit.Fit.test_without_that_text_a_rewritten_or_deleted_note_needs_a_new_plan) ... ok
+test_a_whole_note_or_one_change (tests.test_fit.LeaveOut.test_a_whole_note_or_one_change) ... ok
+test_nothing_left (tests.test_fit.LeaveOut.test_nothing_left) ... ok
+test_the_record_and_the_code_know_it (tests.test_fit.LeaveOut.test_the_record_and_the_code_know_it) ... ok
+test_the_rest_can_be_applied_later (tests.test_fit.LeaveOut.test_the_rest_can_be_applied_later) ... ok
+test_what_is_not_in_the_plan (tests.test_fit.LeaveOut.test_what_is_not_in_the_plan) ... ok
+test_a_note_that_obsidian_has_open_gets_a_notice (tests.test_fit.Open.test_a_note_that_obsidian_has_open_gets_a_notice) ... ok
+test_settings_that_cannot_be_read_do_not_matter (tests.test_fit.Open.test_settings_that_cannot_be_read_do_not_matter) ... ok
 test_a_copy_that_is_gone_is_only_deleted_when_named (tests.test_make.Make.test_a_copy_that_is_gone_is_only_deleted_when_named) ... ok
 test_files_that_are_no_notes_are_left_out_and_named (tests.test_make.Make.test_files_that_are_no_notes_are_left_out_and_named) ... ok
+test_new_lines_in_the_vault_are_kept_where_the_plan_changes_something_else (tests.test_make.Make.test_new_lines_in_the_vault_are_kept_where_the_plan_changes_something_else) ... ok
 test_nothing_to_do (tests.test_make.Make.test_nothing_to_do) ... ok
 test_only_notes_that_were_copied_can_be_deleted (tests.test_make.Make.test_only_notes_that_were_copied_can_be_deleted) ... ok
 test_the_plan_does_to_the_vault_what_was_done_to_the_copies (tests.test_make.Make.test_the_plan_does_to_the_vault_what_was_done_to_the_copies) ... ok
 test_the_plan_stops_if_the_vault_has_moved_on (tests.test_make.Make.test_the_plan_stops_if_the_vault_has_moved_on) ... ok
+test_a_changed_line_that_the_other_side_removes_is_a_clash (tests.test_merge.Merge.test_a_changed_line_that_the_other_side_removes_is_a_clash) ... ok
+test_a_line_written_into_a_removed_passage_is_a_clash (tests.test_merge.Merge.test_a_line_written_into_a_removed_passage_is_a_clash) ... ok
+test_both_added_at_the_same_place_mine_comes_first (tests.test_merge.Merge.test_both_added_at_the_same_place_mine_comes_first) ... ok
+test_changes_in_different_places (tests.test_merge.Merge.test_changes_in_different_places) ... ok
+test_lines_added_right_after_a_removed_line_stay (tests.test_merge.Merge.test_lines_added_right_after_a_removed_line_stay) ... ok
+test_lines_added_right_before_a_changed_line_stay (tests.test_merge.Merge.test_lines_added_right_before_a_changed_line_stay) ... ok
+test_no_line_of_mine_is_ever_lost (tests.test_merge.Merge.test_no_line_of_mine_is_ever_lost)
+Every line that only my side has is in the result, whatever the other side does. ... ok
+test_only_one_side_changed (tests.test_merge.Merge.test_only_one_side_changed) ... ok
+test_texts_without_a_last_line_end (tests.test_merge.Merge.test_texts_without_a_last_line_end) ... ok
+test_the_first_lines_go_while_a_line_comes_before_them (tests.test_merge.Merge.test_the_first_lines_go_while_a_line_comes_before_them) ... ok
+test_the_last_lines_go_while_a_line_comes_after_them (tests.test_merge.Merge.test_the_last_lines_go_while_a_line_comes_after_them) ... ok
+test_the_same_change_on_both_sides_counts_once (tests.test_merge.Merge.test_the_same_change_on_both_sides_counts_once) ... ok
+test_the_same_line_changed_in_two_ways_is_a_clash (tests.test_merge.Merge.test_the_same_line_changed_in_two_ways_is_a_clash) ... ok
 test_random_damage_never_ends_in_a_crash (tests.test_plan.Load.test_random_damage_never_ends_in_a_crash) ... ok
 test_reads_what_the_format_has (tests.test_plan.Load.test_reads_what_the_format_has) ... ok
 test_refuses_a_field_that_is_written_twice (tests.test_plan.Load.test_refuses_a_field_that_is_written_twice) ... ok
@@ -85,6 +133,7 @@ test_the_fingerprint_has_to_fit (tests.test_plan.Look.test_the_fingerprint_has_t
 test_warnings (tests.test_plan.Look.test_warnings) ... ok
 test_a_deletion_shows_the_whole_old_text (tests.test_preview.Preview.test_a_deletion_shows_the_whole_old_text) ... ok
 test_an_empty_new_note (tests.test_preview.Preview.test_an_empty_new_note) ... ok
+test_changes_are_numbered_as_in_the_plan_so_that_one_can_be_left_out (tests.test_preview.Preview.test_changes_are_numbered_as_in_the_plan_so_that_one_can_be_left_out) ... ok
 test_far_apart_changes_show_only_the_lines_around_them (tests.test_preview.Preview.test_far_apart_changes_show_only_the_lines_around_them) ... ok
 test_marks_the_words_that_differ (tests.test_preview.Preview.test_marks_the_words_that_differ) ... ok
 test_says_so_when_only_line_ends_change (tests.test_preview.Preview.test_says_so_when_only_line_ends_change) ... ok
@@ -96,7 +145,9 @@ test_the_text_cannot_steer_the_window_it_is_shown_in (tests.test_preview.Preview
 test_a_file_that_cannot_be_written_takes_everything_back (tests.test_sets.AllOrNothing.test_a_file_that_cannot_be_written_takes_everything_back) ... ok
 test_a_note_edited_after_its_turn_keeps_that_edit_when_the_rest_goes_back (tests.test_sets.AllOrNothing.test_a_note_edited_after_its_turn_keeps_that_edit_when_the_rest_goes_back) ... ok
 test_a_note_saved_just_before_its_turn_stays_and_the_others_go_back (tests.test_sets.AllOrNothing.test_a_note_saved_just_before_its_turn_stays_and_the_others_go_back) ... ok
+test_a_note_that_was_written_although_the_computer_said_no_goes_back_too (tests.test_sets.AllOrNothing.test_a_note_that_was_written_although_the_computer_said_no_goes_back_too) ... ok
 test_a_read_only_note_is_not_blamed_on_open_programs (tests.test_sets.AllOrNothing.test_a_read_only_note_is_not_blamed_on_open_programs) ... ok
+test_an_edit_in_the_very_line_of_the_plan_stays_with_it (tests.test_sets.AllOrNothing.test_an_edit_in_the_very_line_of_the_plan_stays_with_it) ... ok
 test_a_vault_that_is_not_there (tests.test_sets.Apply.test_a_vault_that_is_not_there) ... ok
 test_applies_the_whole_set (tests.test_sets.Apply.test_applies_the_whole_set) ... ok
 test_leaves_nothing_of_its_own_in_the_vault (tests.test_sets.Apply.test_leaves_nothing_of_its_own_in_the_vault) ... ok
@@ -106,6 +157,7 @@ test_stops_when_a_note_changed_after_the_preview (tests.test_sets.Apply.test_sto
 test_the_folder_for_undo_cannot_be_in_the_vault (tests.test_sets.Apply.test_the_folder_for_undo_cannot_be_in_the_vault) ... ok
 test_the_same_plan_twice_changes_nothing_the_second_time (tests.test_sets.Apply.test_the_same_plan_twice_changes_nothing_the_second_time) ... ok
 test_two_at_once_are_not_possible (tests.test_sets.Interrupted.test_two_at_once_are_not_possible) ... ok
+test_undo_among_later_lines_that_was_cut_can_go_on (tests.test_sets.Interrupted.test_undo_among_later_lines_that_was_cut_can_go_on) ... ok
 test_undo_puts_everything_back_whenever_applying_was_cut (tests.test_sets.Interrupted.test_undo_puts_everything_back_whenever_applying_was_cut) ... ok
 test_undo_that_was_cut_can_go_on (tests.test_sets.Interrupted.test_undo_that_was_cut_can_go_on) ... ok
 test_a_file_marked_as_read_only_is_left_alone (tests.test_sets.Put.test_a_file_marked_as_read_only_is_left_alone) ... ok
@@ -116,21 +168,22 @@ test_replaces_creates_and_removes (tests.test_sets.Put.test_replaces_creates_and
 test_the_rights_of_a_file_stay (tests.test_sets.Put.test_the_rights_of_a_file_stay) ... ok
 test_a_deleted_note_that_was_made_again_by_hand_is_not_overwritten (tests.test_sets.Undo.test_a_deleted_note_that_was_made_again_by_hand_is_not_overwritten) ... ok
 test_a_folder_the_set_made_stays_if_something_is_in_it (tests.test_sets.Undo.test_a_folder_the_set_made_stays_if_something_is_in_it) ... ok
+test_a_new_note_that_was_written_in_since_is_not_deleted (tests.test_sets.Undo.test_a_new_note_that_was_written_in_since_is_not_deleted) ... ok
 test_a_note_changed_since_stops_undo_and_nothing_is_touched (tests.test_sets.Undo.test_a_note_changed_since_stops_undo_and_nothing_is_touched) ... ok
+test_a_note_deleted_since_stays_deleted (tests.test_sets.Undo.test_a_note_deleted_since_stays_deleted) ... ok
+test_a_note_saved_while_undo_is_at_work_keeps_that_too (tests.test_sets.Undo.test_a_note_saved_while_undo_is_at_work_keeps_that_too) ... ok
+test_a_note_that_is_no_longer_text_is_left_alone (tests.test_sets.Undo.test_a_note_that_is_no_longer_text_is_left_alone) ... ok
 test_an_older_set_can_be_named (tests.test_sets.Undo.test_an_older_set_can_be_named) ... ok
-test_an_older_set_waits_for_a_newer_one_on_the_same_note (tests.test_sets.Undo.test_an_older_set_waits_for_a_newer_one_on_the_same_note) ... ok
+test_an_older_set_goes_back_from_under_a_newer_one (tests.test_sets.Undo.test_an_older_set_goes_back_from_under_a_newer_one) ... ok
+test_an_older_set_waits_for_a_newer_one_on_the_same_line (tests.test_sets.Undo.test_an_older_set_waits_for_a_newer_one_on_the_same_line) ... ok
 test_everything_is_as_before_dates_included (tests.test_sets.Undo.test_everything_is_as_before_dates_included) ... ok
 test_history_tells_what_happened (tests.test_sets.Undo.test_history_tells_what_happened) ... ok
+test_lines_written_since_stay_and_only_the_set_goes (tests.test_sets.Undo.test_lines_written_since_stay_and_only_the_set_goes) ... ok
 test_sets_go_back_one_by_one_and_can_come_again (tests.test_sets.Undo.test_sets_go_back_one_by_one_and_can_come_again) ... ok
+test_the_text_before_such_an_undo_is_kept_outside_the_vault (tests.test_sets.Undo.test_the_text_before_such_an_undo_is_kept_outside_the_vault) ... ok
 test_the_vault_may_have_moved (tests.test_sets.Undo.test_the_vault_may_have_moved) ... ok
 
 ----------------------------------------------------------------------
-Ran 124 tests in 17.229s
+Ran 182 tests in 31.419s
 
 OK
-
-tests/check_long.py 60, with the seeds 11 and 12:
-204 random plans applied and taken back
-273 saves by hand, 538 steps of the guard done and 36 stopped, no line lost
-194 random plans applied and taken back
-275 saves by hand, 540 steps of the guard done and 18 stopped, no line lost

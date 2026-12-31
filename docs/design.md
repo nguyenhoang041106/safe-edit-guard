@@ -17,7 +17,9 @@ than one expects. The guard puts one step between: a plan that a person reads, a
 | Copies for undo lie next to the vault, outside it | Obsidian does not index them, and sync does not mix them with notes. It has to be the same drive, because files are moved into place |
 | Before the first note is touched, all old and new versions and the record of the set are on the disk | After a power cut the record shows what was done, and undo works |
 | New notes are written first, deletions come last | An interrupted set does not leave links that lead nowhere |
-| Undo stops if one of the notes changed since, and touches nothing | Later lines are never lost silently. `--leave-changed` takes back the others |
+| Undo keeps lines written since, where they are in other lines than the set | Otherwise one new line in `log.md` would make undo useless. Lines in the same place, and notes the set made and somebody wrote in, stop it: only a person can decide that. `--leave-changed` takes back the others |
+| A plan is fitted to a note that changed meanwhile, but only with a new preview | Obsidian saves all the time, so asking for a new plan each time would be tiresome. The yes is still for exactly what gets written |
+| Joining works on whole lines, and lines that both sides changed in different ways are never joined | A guess inside a line would look right and be wrong |
 | An unfinished set blocks new ones until undo | Otherwise two half-done sets could pile up |
 | Python alone, no packages | It runs in Thonny on the laptop and in the workspace of a chat |
 
@@ -28,8 +30,14 @@ link), looks whether it still holds what is expected, moves the new file over it
 the old file again. If a program saved into it at that moment, the old file with that save goes back and the set stops.
 The idea comes from the example in the vault test lab.
 
+- A file that Windows has locked is tried again for about two seconds. Then the set stops and what was done goes back.
+- A drive or cloud folder without hard links gets a copy instead of a second name. The look after the move is then missing.
+- On Windows the "created" date of the old file is set on the new one. If that fails, only the date is lost.
+- `ReplaceFileW` of Windows was not used: it can stop half way in ways that could not be tried here.
+- If the program is killed between two steps, the next start clears up. A late save that nobody else has is kept as `rescued …` in the folder for undo.
+
 What is left: a program that saves by replacing the file, not by writing into it, in the
-thousandths of a second between the last look and the move. Batch 2 looks at this on Windows.
+thousandths of a second between the last look and the move, can lose that save. Obsidian, as far as known, writes into the file.
 
 ## What it does not protect against
 
@@ -51,6 +59,7 @@ No code was taken from them.
 | `guard/plan.py` | Reads and checks a plan |
 | `guard/place.py` | Finds a note in the vault |
 | `guard/changes.py` | Works out the new text of a note |
+| `guard/merge.py` | Joins two changes of one text |
 | `guard/sets.py` | Look, apply, undo, history |
 | `guard/files.py` | Puts one file in place |
 | `guard/preview.py` | The preview as text and page |

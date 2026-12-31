@@ -1,11 +1,11 @@
 # Safe-edit guard
 
-Version 0.1.0, 31 December 2026. This is the first of three parts. **Use it on made-up vaults or on a copy, not on
+Version 0.2.0, 31 December 2026. This is the second of three parts. **Use it on made-up vaults or on a copy, not on
 the real vault yet.**
 
 An AI writes down all the changes it wants to make to your Obsidian notes as one plan. The guard shows you every
-line, applies the whole set if you say yes, and takes the whole set back if you change your mind. If a note changed since the plan was
-made, it stops and changes nothing.
+line, applies the whole set if you say yes, and takes the whole set back if you change your mind. If you wrote in a note since the plan
+was made, it shows how both fit together, or names what does not fit.
 
 It installs nothing and needs no internet. It needs Python 3.10 or newer, which Thonny brings along.
 
@@ -21,12 +21,12 @@ It installs nothing and needs no internet. It needs Python 3.10 or newer, which 
 6. Back in Thonny, type `yes`. The five notes change together. Look at them in Obsidian or in an editor.
 7. Type `2`, then `yes`. All five are as before.
 
-To see it stop: change a word in `log.md` in the made-up vault, save, and try the plan again.
+To see it join: write a new line into `log.md` in the made-up vault, save, and try the plan again.
 
 ## Undo
 
-Choice `2` takes the last set back. If you wrote in one of its notes in the meantime, the guard names that note and touches
-nothing. You can then let it take back the others and leave that one as it is.
+Choice `2` takes the last set back. Lines you wrote since stay. If you changed the same lines as the set, the guard names
+that note and touches nothing. You can then let it take back the others and leave that one as it is.
 
 The copies for undo are in a folder next to the vault, named like the vault with ` - safe edits` at the end. They
 hold text from your notes, so treat the folder like the vault. It grows with every set. When you delete it, the
@@ -50,8 +50,8 @@ A chat that can run Python can also edit copies and let `make` write the plan, s
 ## With commands
 
 ```
-python safe_edit_guard.py preview VAULT PLAN
-python safe_edit_guard.py apply   VAULT PLAN --approve CODE
+python safe_edit_guard.py preview VAULT PLAN [--leave-out 2 --leave-out 3.1]
+python safe_edit_guard.py apply   VAULT PLAN --approve CODE [--leave-out 2 --leave-out 3.1]
 python safe_edit_guard.py undo    VAULT [NUMBER] [--leave-changed]
 python safe_edit_guard.py history VAULT
 python safe_edit_guard.py make    BEFORE AFTER PLAN --title TITLE [--by WHO] [--delete NOTE]
@@ -66,8 +66,7 @@ except notes that changed since). `--keep FOLDER` puts the copies for undo somew
 
 ## What it does not do yet
 
-- It cannot merge. If a note changed since the plan was made, ask for a new plan. Merging comes in the second part.
-- A plan is applied as a whole. Leaving out single changes comes in the third part, with a window.
+- A window with a tick for each change comes in the third part. Until then, `--leave-out` does it with commands.
 - It does not move or rename notes. Do that in Obsidian, which also changes the links.
 - It guards only what goes through it. An AI that can write into the vault directly can go around it.
 
