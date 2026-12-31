@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Look at these first: trial of an upgrade</title><style>
+:root{--back:#fbfaf7;--card:#fff;--text:#23211d;--soft:#6b665d;--line:#e2ded5;--damage:#a9341f;--look:#8a6100;--expected:#2f6d4a}
+@media(prefers-color-scheme:dark){:root{--back:#1b1a18;--card:#242320;--text:#ece8e0;--soft:#a69f93;--line:#3a3732;--damage:#f08a74;--look:#e3b04b;--expected:#7cc39b}}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:32px 20px 64px}h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:36px 0 2px}
+.damage{color:var(--damage)}.look{color:var(--look)}.expected{color:var(--expected)}p{margin:4px 0}.soft{color:var(--soft)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;margin:20px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:0 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}summary span{color:var(--soft);font-weight:400}
+.file{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.file b{font-weight:600}
+.change{margin:6px 0 0;padding-left:12px;border-left:3px solid var(--line);font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.change i{font:13px system-ui,sans-serif;color:var(--soft);display:inline-block;min-width:56px}
+h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3px 18px 3px 0;vertical-align:top}td:first-child{white-space:nowrap}a{color:inherit}
+@media(max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:8px}}
+</style><main><h1 class=look>Look at these first</h1><p>No damage was found, but read the situations marked with Look before you decide.</p><dl>
+<dt>Command<dd>python3 /root/trials/run/lab/drive.py {vault} --keep {work}
+<dt>Undo<dd>python3 /root/trials/run/lab/drive.py {vault} --keep {work} --undo
+<dt>Upgrade rules<dd>Safe-edit guard, with the plan that lab/drive.py writes
+<dt>Vaults<dd>size normal, number 1
+<dt>Computer<dd>Linux 6.18.44-fc-v5796, Python 3.13.18
+</dl><table>
+<tr><td class=expected><b>Fine</b><td><a href='#once'>It runs once</a>
+<tr><td class=expected><b>Fine</b><td><a href='#twice'>It runs a second time</a>
+<tr><td class=expected><b>Fine</b><td><a href='#again-later'>It runs again after you wrote more</a>
+<tr><td class=expected><b>Fine</b><td><a href='#undo'>It is taken back</a>
+<tr><td class=look><b>Look</b><td><a href='#undo-later'>It is taken back after you wrote more</a>
+<tr><td class=expected><b>Fine</b><td><a href='#odd'>Odd names and odd notes</a>
+<tr><td class=expected><b>Fine</b><td><a href='#empty'>A vault that is nearly empty</a>
+<tr><td class=expected><b>Fine</b><td><a href='#locked'>A file is held open by another program</a>
+<tr><td class=expected><b>Fine</b><td><a href='#stopped'>It is stopped in the middle</a>
+<tr><td class=expected><b>Fine</b><td><a href='#edited'>You write in the notes while it runs</a>
+<tr><td class=expected><b>Fine</b><td><a href='#large'>A large vault</a>
+</table>
+<h2 id=once>It runs once</h2>
+<p>It took 1.7 seconds and changed 51 files.</p>
+<h3>The vault before and after</h3><p><b class=expected>Expected: 51</b></p><p class=soft>Announced in the upgrade's rules file, or done by Obsidian itself.</p><details><summary>Announced by the upgrade <span>(51)</span></summary><div class=file><b>inbox/2026-12-28 dump.md</b><br>was removed</div><div class=file><b>inbox/Chats.md</b><br>was removed</div><div class=file><b>index.md</b><br>new lines<div class=change><i>line 103</i>
+<i>after</i> - 2026-12-31 The lab applied a set of changes, see [[Lab set]].</div></div><div class=file><b>log.md</b><br>new lines<div class=change><i>line 114</i>
+<i>after</i> - 2026-12-31 The lab applied a set of changes, see [[Lab set]].</div></div><div class=file><b>wiki/claude/Lab set.md</b><br>is new</div><div class=file><b>wiki/concepts/PID controller.md</b><br>was removed</div><div class=file><b>wiki/me/Decisions.md</b><br>new lines<div class=change><i>line 17</i>
+<i>after</i> Written by the lab.</div></div><div class=file><b>wiki/me/Evidence bank.md</b><br>new lines<div class=change><i>line 17</i>
+<i>after</i> Written by the lab.</div></div><div class=file><b>wiki/me/Goals.md</b><br>new lines<div class=change><i>line 19</i>
+<i>after</i> Written by the lab.</div></div><div class=file><b>wiki/me/Laptop specs.md</b><br>new lines<div class=change><i>line 17</i>
+<i>after</i> Written by the lab.</div></div><div class=file><b>wiki/me/Skills map.md</b><br>new lines<div class=change><i>line 17</i>
+<i>after</i> Written by the lab.</div></div><div class=file><b>wiki/music/albums/Bài hát cuối cùng.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bài hát còn dang dở.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bức thư cuối cùng.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bức thư còn dang dở.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bức thư ngoài ô cửa.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bức thư trở lại.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Bức thư ở tầng bốn.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Chuyến xe chưa kể.md</b><br>was changed</div><div class=file><b>wiki/music/albums/Chuyến xe lúc nửa đêm.md</b><br>was changed</div><div class=file><b>wiki/music/Music.md</b><br>was changed</div><div class=file><b>wiki/projects/3D printed gearbox.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Balcony garden.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Bike repair.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Bàn học gấp gọn.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Bảng điều khiển đèn.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Bộ nguồn 5V.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Chuyến đi Đà Lạt.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Cánh tay robot 3 bậc.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Guitar pedal clone.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Homemade oscilloscope.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Kệ sách góc phòng.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Line follower v2.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Museum guide map.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Máy phơi đồ báo mưa.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Nhật ký giấc ngủ.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Other projects.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Photo backup.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Phòng thu tại nhà.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Plant watering timer.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Quạt thông minh.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Ren&#x27;Py story test.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Robot hút bụi tự làm.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Smart fish feeder.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Sổ chi tiêu.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Tiny PLC trainer.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 8</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Trạm đo độ ẩm.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Tủ điện mini.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Weather station.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Đồng hồ LED.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div><div class=file><b>wiki/projects/Ứng dụng học từ vựng.md</b><br>the property &quot;lab_checked&quot; is new<div class=change><i>line 7</i>
+<i>after</i> lab_checked: 2026-12-31</div></div></details>
+<p class=soft>To look at it yourself: vaults/01 once</p>
+<h2 id=twice>It runs a second time</h2>
+<p>The second run left the vault as it was.</p>
+<h2 id=again-later>It runs again after you wrote more</h2>
+<p>The lines written by hand in 5 notes are still there.</p>
+<h2 id=undo>It is taken back</h2>
+<p>After undo every file held what it held at the start.</p>
+<h2 id=undo-later>It is taken back after you wrote more</h2>
+<p><b class=look>Look:</b> Undo ended with the error number 1 (To do that: undo VAULT --leave-changed).</p>
+<p>The lines written by hand in 5 notes are still there.</p>
+<p class=soft>To look at it yourself: vaults/06 undo later</p>
+<h2 id=odd>Odd names and odd notes</h2>
+<p>It ran through: 643 files, 1.7 seconds.</p>
+<h2 id=empty>A vault that is nearly empty</h2>
+<p>It ran through: 2 files, 0.1 seconds.</p>
+<h2 id=locked>A file is held open by another program</h2>
+<p>The file that was held open: wiki/projects/Robot hút bụi tự làm.md. The upgrade ended with the error number 1 (Not applied. wiki/projects/Robot hút bụi tự làm.md could not be written (it is marked as read-only). Nothing was changed.).</p>
+<h2 id=stopped>It is stopped in the middle</h2>
+<p>After undo every file held what it held at the start.</p>
+<p>It was stopped before its end 8 times.</p>
+<h2 id=edited>You write in the notes while it runs</h2>
+<p>Tried at 12 different moments, in 5 notes. Every line written by hand is still there.</p>
+<h2 id=large>A large vault</h2>
+<p>It ran through: 5418 files, 2.2 seconds.</p>
+<h2>Not checked</h2><ul><li>The real vault. These were made-up ones.<li>Whether new text is true or useful. Read it yourself.<li>What plugins show, and the results of queries and .base views.<li>What is inside pictures, PDFs and other files, apart from whether they are the same file.<li>A power cut also loses what the disk had not written yet. The lab only stops the program.</ul></main></html>

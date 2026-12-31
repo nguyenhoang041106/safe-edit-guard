@@ -1,0 +1,825 @@
+{
+ "verdict": "look",
+ "facts": {
+  "Command": "python3 /root/trials/run/lab/drive.py {vault} --keep {work}",
+  "Undo": "python3 /root/trials/run/lab/drive.py {vault} --keep {work} --undo",
+  "Upgrade rules": "Safe-edit guard, with the plan that lab/drive.py writes",
+  "Vaults": "size normal, number 2",
+  "Computer": "Linux 6.18.44-fc-v5796, Python 3.13.18"
+ },
+ "situations": [
+  {
+   "name": "once",
+   "title": "It runs once",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "It took 1.7 seconds and changed 51 files."
+    }
+   ],
+   "kept": [
+    "/root/trials/trial2/vaults/01 once"
+   ],
+   "comparisons": [
+    {
+     "title": "The vault before and after",
+     "times": 1,
+     "verdict": "expected",
+     "facts": {
+      "Before": "Made-up vault, 619 files, read 2026-12-31 14:01",
+      "After": "Made-up vault, 617 files, read 2026-12-31 14:01",
+      "Upgrade rules": "Safe-edit guard, with the plan that lab/drive.py writes",
+      "Files": "569 the same, 47 changed, 1 new, 3 gone",
+      "Older problems": "4 links led nowhere before the upgrade already. They are not counted."
+     },
+     "hints": [],
+     "counts": {
+      "damage": 0,
+      "look": 0,
+      "expected": 51
+     },
+     "findings": [
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "inbox/2026-12-28 dump.md",
+       "message": "was removed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "inbox/Chats.md",
+       "message": "was removed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "index.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 103,
+         "before": null,
+         "after": "- 2026-12-31 The lab applied a set of changes, see [[Lab set]]."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "log.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 110,
+         "before": null,
+         "after": "- 2026-12-31 The lab applied a set of changes, see [[Lab set]]."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/claude/Lab set.md",
+       "message": "is new",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/concepts/PID controller.md",
+       "message": "was removed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/me/Decisions.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 17,
+         "before": null,
+         "after": "Written by the lab."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/me/Evidence bank.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 17,
+         "before": null,
+         "after": "Written by the lab."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/me/Goals.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 19,
+         "before": null,
+         "after": "Written by the lab."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/me/Laptop specs.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 17,
+         "before": null,
+         "after": "Written by the lab."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/me/Skills map.md",
+       "message": "new lines",
+       "more": 0,
+       "samples": [
+        {
+         "line": 17,
+         "before": null,
+         "after": "Written by the lab."
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bài hát bỏ quên.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bài hát cuối cùng.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bài hát lúc nửa đêm.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bài hát rất chậm.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bức thư chưa kể.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bức thư không gửi.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bức thư ngoài ô cửa.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bức thư tháng Chín.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/albums/Bức thư đi ngang qua.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/music/Music.md",
+       "message": "was changed",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/3D printed gearbox.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Balcony garden.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Bike repair.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Bàn học gấp gọn.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Bảng điều khiển đèn.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Bộ nguồn 5V.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Chuyến đi Đà Lạt.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Cánh tay robot 3 bậc.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Guitar pedal clone.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Homemade oscilloscope.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Kệ sách góc phòng.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Line follower v2.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Museum guide map.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Máy phơi đồ báo mưa.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Nhật ký giấc ngủ.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Other projects.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Photo backup.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Phòng thu tại nhà.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Plant watering timer.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Quạt thông minh.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Ren'Py story test.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Robot hút bụi tự làm.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Smart fish feeder.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Sổ chi tiêu.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Tiny PLC trainer.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Trạm đo độ ẩm.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Tủ điện mini.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Weather station.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Đồng hồ LED.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 8,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/projects/Ứng dụng học từ vựng.md",
+       "message": "the property \"lab_checked\" is new",
+       "more": 0,
+       "samples": [
+        {
+         "line": 7,
+         "before": null,
+         "after": "lab_checked: 2026-12-31"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twice",
+   "title": "It runs a second time",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "The second run left the vault as it was."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "again-later",
+   "title": "It runs again after you wrote more",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "The lines written by hand in 5 notes are still there."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "undo",
+   "title": "It is taken back",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "After undo every file held what it held at the start."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "undo-later",
+   "title": "It is taken back after you wrote more",
+   "level": "look",
+   "lines": [
+    {
+     "level": "look",
+     "text": "Undo ended with the error number 1 (To do that: undo VAULT --leave-changed)."
+    },
+    {
+     "level": "expected",
+     "text": "The lines written by hand in 5 notes are still there."
+    }
+   ],
+   "kept": [
+    "/root/trials/trial2/vaults/06 undo later"
+   ],
+   "comparisons": []
+  },
+  {
+   "name": "odd",
+   "title": "Odd names and odd notes",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "It ran through: 643 files, 1.7 seconds."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "empty",
+   "title": "A vault that is nearly empty",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "It ran through: 2 files, 0.1 seconds."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "locked",
+   "title": "A file is held open by another program",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "The file that was held open: wiki/projects/Robot hút bụi tự làm.md. The upgrade ended with the error number 1 (Not applied. wiki/projects/Robot hút bụi tự làm.md could not be written (it is marked as read-only). Nothing was changed.)."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "stopped",
+   "title": "It is stopped in the middle",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "After undo every file held what it held at the start."
+    },
+    {
+     "level": "expected",
+     "text": "It was stopped before its end 8 times."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "edited",
+   "title": "You write in the notes while it runs",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "Tried at 12 different moments, in 5 notes. Every line written by hand is still there."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  },
+  {
+   "name": "large",
+   "title": "A large vault",
+   "level": "expected",
+   "lines": [
+    {
+     "level": "expected",
+     "text": "It ran through: 5418 files, 2.2 seconds."
+    }
+   ],
+   "kept": [],
+   "comparisons": []
+  }
+ ],
+ "not_checked": [
+  "The real vault. These were made-up ones.",
+  "Whether new text is true or useful. Read it yourself.",
+  "What plugins show, and the results of queries and .base views.",
+  "What is inside pictures, PDFs and other files, apart from whether they are the same file.",
+  "A power cut also loses what the disk had not written yet. The lab only stops the program."
+ ]
+}
