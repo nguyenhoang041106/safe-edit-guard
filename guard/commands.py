@@ -1,0 +1,142 @@
+"""The commands. Without one, the program asks its questions instead."""
+import argparse
+import datetime
+import os
+import sys
+
+from . import VERSION, files
+from .make import make
+from .plan import load
+from .preview import as_text, save_page, show
+from .problem import Problem, Stopped
+from .sets import Guard
+
+DONE, STOPPED, UNUSABLE, PARTLY = 0, 1, 2, 3
+HELP = """Shows every change an AI wants to make to your notes as one plan, applies it as one set, and takes it back as one set.
+
+Without a command (F5 in Thonny) it asks what to do.
+Ends with 0: done, 1: stopped and nothing changed, 2: this plan or command cannot be used, 3: undone except notes that changed since."""
+
+
+def main(words):
+    parser = _Parser(prog="safe_edit_guard.py", description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", action="version", version=VERSION)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def command(name, text, *places, vault=True):
+        c = commands.add_parser(name, help=text, description=text)
+        if vault:
+            c.add_argument("vault", help="the folder of the vault")
+            c.add_argument("--keep", help="where the copies for undo go (normally next to the vault)")
+        for place in places:
+            c.add_argument(place)
+        return c
+
+    command("preview", "Shows what a plan would do. Changes no note.", "plan")
+    command("apply", "Applies a plan that was approved.", "plan").add_argument("--approve", metavar="CODE", required=True, help="the code from the preview")
+    undo = command("undo", "Takes a whole set back, normally the last one.")
+    undo.add_argument("set", nargs="?", help="the number of the set, from the history")
+    undo.add_argument("--leave-changed", action="store_true", help="leave notes alone that were changed since, and take back the others")
+    command("history", "Lists the sets.")
+    made = command("make", "Makes a plan from two folders: copies of notes, and the same copies after editing.", "before", "after", "plan", vault=False)
+    made.add_argument("--title", required=True)
+    made.add_argument("--by", default="", help="who made the changes")
+    made.add_argument("--delete", action="append", default=[], metavar="NOTE", help="a note that is gone in the second folder and should go in the vault too")
+    commands.add_parser("fingerprint", help="Prints the fingerprint of files, for a plan.").add_argument("files", nargs="+")
+    try:
+        args = parser.parse_args(words)
+        return globals()["_" + args.command](args)
+    except Stopped as e:
+        print(show(str(e)))
+        return STOPPED
+    except Problem as e:
+        print(show(str(e)))
+        return UNUSABLE
+    except OSError as e:
+        print(f"{e.strerror}: {e.filename}")
+        return UNUSABLE
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Problem(f"{message}. Help: {self.prog} --help")
+
+
+def read_plan(path):
+    raw = files.read(path)
+    if raw is None:
+        raise Problem(f"There is no plan here: {path}")
+    return load(raw)
+
+
+def _preview(args):
+    guard = Guard(args.vault, args.keep)
+    work = guard.look(read_plan(args.plan))
+    print(as_text(work))
+    print(f"The same as a page: {save_page(guard, work)}")
+    print("Nothing has been changed. To apply it: apply VAULT PLAN --approve CODE")
+    return DONE
+
+
+def _apply(args):
+    guard, plan = Guard(args.vault, args.keep), read_plan(args.plan)
+    done = guard.already(plan)
+    if done:
+        print(f"This plan was already applied as set {done}, and its notes are as it left them. Nothing was changed.")
+        return DONE
+    print(f"Applied as set {guard.apply(plan, args.approve.strip().upper())}. To take it all back: undo VAULT")
+    return DONE
+
+
+def _undo(args):
+    try:
+        left = Guard(args.vault, args.keep).undo(args.set, args.leave_changed)
+    except Stopped as e:
+        raise Stopped(*e.lines, *["To do that: undo VAULT --leave-changed"] * ("Not undone" in e.lines[0])) from None
+    if left:
+        print(f"Taken back, except these notes, which were changed since and stay as they are: {show(', '.join(left))}")
+        return PARTLY
+    print("The whole set is taken back. The notes are as they were before it.")
+    return DONE
+
+
+def _history(args):
+    sets = Guard(args.vault, args.keep).history()
+    print("\n".join(describe(s) for s in sets) or "No set was applied yet.")
+    return DONE
+
+
+def describe(s):
+    names = ", ".join(s.notes[:5]) + (f" and {len(s.notes) - 5} more" if len(s.notes) > 5 else "")
+    return show(f"{s.id}  {s.made}  {s.state}  {s.title} ({names})")
+
+
+def _make(args):
+    raw, left = make(args.before, args.after, args.title, args.by, datetime.date.today().isoformat(), args.delete)
+    try:
+        with open(args.plan, "xb") as f:
+            f.write(raw)
+    except FileExistsError:
+        raise Problem(f"There is already a file here, and it was left alone: {args.plan}") from None
+    print(show("\n".join([f"The plan is in {args.plan}", *left])))
+    return DONE
+
+
+def _fingerprint(args):
+    for path in args.files:
+        data = files.read(path)
+        if data is None:
+            raise Problem(f"There is no file here: {path}")
+        print(f"sha256:{files.sha(data)}  {path}")
+    return DONE
+
+
+def start():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    if sys.argv[1:]:
+        return main(sys.argv[1:])
+    from .questions import ask, open_page
+    ask(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "settings.json"), input, print, open_page)
+    return DONE

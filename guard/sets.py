@@ -54,7 +54,7 @@ class Set:
 class Guard:
     def __init__(self, vault, keep=None):
         self.vault = os.path.abspath(vault)
-        if not os.path.isdir(self.vault):
+        if not vault.strip() or not os.path.isdir(self.vault):
             raise Problem(f"There is no folder here: {self.vault}")
         self.keep = os.path.abspath(keep or self.vault.rstrip("/\\") + " - safe edits")
         inside, outside = (os.path.normcase(os.path.realpath(p)) for p in (self.keep, self.vault))
@@ -83,6 +83,9 @@ class Guard:
             notices.append(f"{len(plan.notes) - len(steps)} of the notes in the plan already are as it wants them, so they are not shown.")
         if not os.path.isdir(os.path.join(self.vault, ".obsidian")):
             notices.append("This folder has no Obsidian settings in it. Is it really the vault?")
+        done = self.already(plan)
+        if done:
+            notices.append(f"This very plan was already applied, as set {done}. The guard does not apply it a second time.")
         self._warn_about_links(steps)
         what = [os.path.realpath(self.vault), plan.sha]
         what += [part for s in steps for part in (s.note, _sha(s.before), _sha(s.after))]
