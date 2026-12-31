@@ -1,0 +1,18 @@
+Seed 21
+81 random plans applied and taken back
+177 sets joined with lines written by hand, 51 stopped because both were in the same lines, no line lost
+28 times killed, 28 of them in the middle of a set, every byte back
+108 saves by hand, 190 steps of the guard done and 14 stopped, no line lost
+
+Seed 22
+82 random plans applied and taken back
+176 sets joined with lines written by hand, 38 stopped because both were in the same lines, no line lost
+26 times killed, 25 of them in the middle of a set, every byte back
+115 saves by hand, 190 steps of the guard done and 10 stopped, no line lost
+
+Seed 23
+85 random plans applied and taken back
+178 sets joined with lines written by hand, 58 stopped because both were in the same lines, no line lost
+27 times killed, 27 of them in the middle of a set, every byte back
+115 saves by hand, 190 steps of the guard done and 16 stopped, no line lost
+

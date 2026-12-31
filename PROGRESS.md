@@ -1,6 +1,6 @@
 # Progress
 
-**31 December 2026: batches 1 and 2 of 3 are done, version 0.2.0. Batch 3 follows without a stop, as Hoàng wants.**
+**31 December 2026: all three batches are done, version 1.0.0.**
 
 ## Rules of the project
 
@@ -25,14 +25,22 @@
 - 182 tests, longer checks with hand lines and kills at random moments, two full trials in the lab. One situation stays "look" on purpose: a
   note that the set made and somebody wrote in is not deleted by undo without a word from the person
 
-## Batch 3
+## Done in batch 3
 
-- A window with a tick for each change (tkinter, F5 opens it, questions stay as a second way), a guide with pictures, a review of everything,
-  version 1.0.0, `STATUS - safe-edit guard.md` next to the ZIP
+- A window with a tick for each note and each change (tkinter, F5 opens it), with the questions as a second way
+- What was applied before from the same plan starts without a tick
+- A review of all code: a change that clashes names the other one, a damaged record is told in words, the window says when it is at work
+- `docs/GUIDE.md` with pictures, 233 tests, longer checks and two full trials in the lab on the final version
+
+## Left
+
+- The first try on Windows and with Obsidian, on the made-up vault and then on a copy
+- Hoàng decides whether some kinds of change may skip approval later
 
 ## Good to know
 
 - `python3 -m unittest discover -s tests -t .` runs the tests, `python3 tests/check_long.py 60 1` the longer checks.
 - Trial in the lab: `try TRIAL --rules lab/upgrade-rules.json --run "python3 /full/path/lab/drive.py {vault} --keep {work}" --undo "python3 /full/path/lab/drive.py {vault} --keep {work} --undo"`
+- `python3 lab/pictures.py` makes the pictures again (needs a screen and ImageMagick).
 - `python3 pack.py` makes the ZIP in `dist/`.
 - The plan and the record of a set have a version number. Later versions have to read version 1.

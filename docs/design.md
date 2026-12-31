@@ -22,6 +22,8 @@ than one expects. The guard puts one step between: a plan that a person reads, a
 | Joining works on whole lines, and lines that both sides changed in different ways are never joined | A guess inside a line would look right and be wrong |
 | An unfinished set blocks new ones until undo | Otherwise two half-done sets could pile up |
 | Python alone, no packages | It runs in Thonny on the laptop and in the workspace of a chat |
+| The window is made with tkinter | It comes with Python and Thonny. Where it or a screen is missing, the questions do the same work |
+| What was applied before from the same plan starts without a tick | A plan is often applied in two goes, and the second must not bring lines in twice |
 
 ## Putting a file in place
 
@@ -64,6 +66,11 @@ No code was taken from them.
 | `guard/files.py` | Puts one file in place |
 | `guard/preview.py` | The preview as text and page |
 | `guard/make.py` | A plan from two folders |
-| `guard/commands.py`, `guard/questions.py` | Commands, and the questions after F5 |
+| `guard/desk.py` | What the window knows and does, without drawing: vault, plan, ticks |
+| `guard/window.py` | Draws the window that F5 opens |
+| `guard/questions.py` | The same as questions, where no window can open |
+| `guard/last.py` | Remembers the last vault, in `settings.json` next to the program |
+| `guard/commands.py` | Commands, and the start with F5 |
 | `lab/drive.py` | Stands in for AI and person in the vault test lab |
+| `lab/pictures.py` | Makes the pictures of the guide |
 | `tests/check_long.py` | Longer checks with random notes and saves |

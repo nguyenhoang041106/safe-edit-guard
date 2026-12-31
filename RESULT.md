@@ -1,6 +1,6 @@
-# Result: safe-edit guard 0.2.0
+# Result: safe-edit guard 1.0.0
 
-31 December 2026. Part 2 of 3. For made-up vaults and copies, not for the real vault yet.
+31 December 2026. Finished. Tested on Linux with made-up vaults. On Windows, try the made-up vault first, then a copy of the vault.
 
 ## What works
 
@@ -12,28 +12,32 @@
 - Stopping when a note changed since the preview.
 - Undo of a whole set, with file dates. Lines written since stay. After an interruption, undo also puts a half-done set back.
 - A plan can be made from two folders, so that a chat can edit copies.
-- Questions after F5 in Thonny, and commands for programs.
+- A window after F5: choose vault and plan, read, tick, apply, take back, history. Where no window can open, the same as questions. Commands for programs.
+- A guide with pictures (`docs/GUIDE.md`).
 
 ## Tests
 
 | Test | Result |
 |---|---|
-| Own tests | 182 of 182 pass, on Python 3.11, 3.12 and 3.13 |
+| Own tests | 233 of 233 pass on Python 3.12. On 3.11 and 3.13, 211 pass and the 22 of the window are skipped, because those had no tkinter |
+| The window | 22 of those tests press its buttons on a real screen (Linux) with the made-up vault, and it was looked at in pictures |
 | Vault test lab 1.0.0, two made-up vaults, all 11 situations each | No damage. 10 situations fine, 1 to look at, the same in both |
 | The set in those trials | 51 notes at once: changed, made, rewritten and deleted |
-| Large vault of 5,418 files | 2.3 seconds, from plan to applied |
-| Random edits made into plans, applied and taken back | 201 plans, every byte and file date the same after undo |
-| Lines written by hand before and after a set, then undo | 423 sets, no line lost, and without those lines the old text. 111 more stopped because both were in the same lines |
-| The program killed at a random moment of applying or undo | 69 times, 68 of them in the middle of a set, every byte and date back |
-| Somebody saves a note again and again while sets are applied and taken back | 274 saves, none lost |
+| Large vault of 5,418 files | 2.2 seconds, from plan to applied |
+| Random edits made into plans, applied and taken back | 248 plans, every byte and file date the same after undo |
+| Lines written by hand before and after a set, then undo | 531 sets, no line lost, and without those lines the old text. 147 more stopped because both were in the same lines |
+| The program killed at a random moment of applying or undo | 81 times, 80 of them in the middle of a set, every byte and date back |
+| Somebody saves a note again and again while sets are applied and taken back | 338 saves, none lost |
 | Plans with random mistakes (version 0.1.0) | More than 130,000, each refused in words or shown, no crash |
+
+The numbers are from version 1.0.0 unless another version stands there. The reports are in `test-report`.
 
 The situation to look at is "It is taken back after you wrote more". The lines in the old notes are kept and the set goes. But the lab also writes in a note
 that the set had made. Undo does not delete such a note without asking. It names it, and `--leave-changed` takes back the rest.
 
 ## Not tested
 
-- **Windows and Thonny.** Written for them, but run on Linux only. Locked files were imitated, not met.
+- **Windows and Thonny.** Written for them, but run on Linux only. That goes for the window too. Locked files were imitated, not met.
 - **Obsidian.** Saves were imitated by writing into the files.
 - **The real vault or a copy of it.**
 - Python 3.10, OneDrive folders, paths longer than 260 signs, a real power cut.
@@ -42,6 +46,7 @@ that the set had made. Undo does not delete such a note without asking. It names
 
 - On Windows the created date is copied to the new version of a file. That is written but was not tried on Windows.
 - A program that saves by replacing a file, in the thousandths of a second before the guard moves its own version there, can lose that save.
+- A set of 310 notes took 10 seconds in the window, and as long to take back. The window cannot be used meanwhile.
 - The guard protects only what goes through it. An AI that can write into the vault directly can go around it.
 - On a drive without hard links, such as some USB sticks, a save in the moment of the swap is noticed less surely.
 
@@ -56,4 +61,4 @@ that the set had made. Undo does not delete such a note without asking. It names
 ## Open
 
 - Whether any kind of change may skip approval later. Hoàng decides.
-- Part 3: a window where single changes can be left out, guide with pictures, review, version 1.0.0.
+- The first try on Windows, with the steps in `README.md`.

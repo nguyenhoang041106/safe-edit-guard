@@ -1,5 +1,5 @@
 {
-  "upgrade": "Safe-edit guard 0.1.0",
+  "upgrade": "Safe-edit guard",
   "about": "The guard changes nothing by itself, so every list is empty. For a plan, list what that plan is meant to change.",
   "may_add": [],
   "may_extend": [],
