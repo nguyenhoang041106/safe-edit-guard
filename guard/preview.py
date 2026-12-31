@@ -32,7 +32,7 @@ def as_text(work, whole=True):
                 continue
             out.append(f"   … from line {block[0][1] or block[0][2]} on")
             out += [f"   {sign} {''.join(text for text, _ in parts)}".rstrip() for sign, _, _, parts in block]
-    return "\n".join([*out, "", f"Code of this preview: {work.code}"])
+    return "\n".join([*out, *["", f"Code of this preview: {work.code}"] * whole])
 
 
 def as_page(work, vault):

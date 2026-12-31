@@ -48,9 +48,11 @@ test_preview_apply_history_undo (tests.test_commands.Commands.test_preview_apply
 test_undo_can_leave_what_was_changed_since (tests.test_commands.Commands.test_undo_can_leave_what_was_changed_since) ... ok
 test_a_closed_window_ends_quietly (tests.test_commands.Questions.test_a_closed_window_ends_quietly) ... ok
 test_a_note_that_changes_while_the_person_reads_stops_it (tests.test_commands.Questions.test_a_note_that_changes_while_the_person_reads_stops_it) ... ok
+test_a_plan_that_does_not_fit_says_that_nothing_was_changed (tests.test_commands.Questions.test_a_plan_that_does_not_fit_says_that_nothing_was_changed) ... ok
 test_anything_but_yes_changes_nothing (tests.test_commands.Questions.test_anything_but_yes_changes_nothing) ... ok
 test_apply_after_yes_then_undo (tests.test_commands.Questions.test_apply_after_yes_then_undo) ... ok
 test_mistakes_are_asked_again (tests.test_commands.Questions.test_mistakes_are_asked_again) ... ok
+test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes (tests.test_commands.Questions.test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes) ... ok
 test_undo_names_notes_changed_since_and_offers_to_leave_them (tests.test_commands.Questions.test_undo_names_notes_changed_since_and_offers_to_leave_them) ... ok
 test_a_copy_that_is_gone_is_only_deleted_when_named (tests.test_make.Make.test_a_copy_that_is_gone_is_only_deleted_when_named) ... ok
 test_files_that_are_no_notes_are_left_out_and_named (tests.test_make.Make.test_files_that_are_no_notes_are_left_out_and_named) ... ok
@@ -123,7 +125,7 @@ test_sets_go_back_one_by_one_and_can_come_again (tests.test_sets.Undo.test_sets_
 test_the_vault_may_have_moved (tests.test_sets.Undo.test_the_vault_may_have_moved) ... ok
 
 ----------------------------------------------------------------------
-Ran 122 tests in 17.104s
+Ran 124 tests in 17.229s
 
 OK
 

@@ -166,6 +166,15 @@ class Questions(VaultTest):
         self.assertIn("There is no folder here", said)
         self.assertIn("nothing to undo", said)
 
+    def test_a_plan_that_does_not_fit_says_that_nothing_was_changed(self):
+        self.write("wiki/new/Mới.md", "by hand")
+        said = self.talk(self.vault, "1", self.file, "4")
+        self.assertIn("already a note with this name", said)
+        self.assertIn("Nothing was changed", said)
+
+    def test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes(self):
+        self.assertNotIn("Code of this preview", self.talk(self.vault, "1", self.file, "no", "4"))
+
     def test_undo_names_notes_changed_since_and_offers_to_leave_them(self):
         self.talk(self.vault, "1", self.file, "yes", "4")
         self.write("log.md", "by hand")

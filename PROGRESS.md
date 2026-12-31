@@ -14,7 +14,7 @@
 
 - Plan format version 1, preview, apply, undo, history, plans from two folders, commands, questions after F5
 - Stopping when a note changed since the plan or the preview, and going back when a file cannot be written
-- 122 tests, longer random checks, two full trials in the vault test lab. `RESULT.md` has the numbers
+- 124 tests, longer random checks, two full trials in the vault test lab. `RESULT.md` has the numbers
 
 ## Batch 2
 

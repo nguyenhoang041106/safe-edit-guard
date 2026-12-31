@@ -17,7 +17,7 @@
 
 | Test | Result |
 |---|---|
-| Own tests | 122 of 122 pass, on Python 3.11, 3.12 and 3.13 |
+| Own tests | 124 of 124 pass, on Python 3.11, 3.12 and 3.13 |
 | Vault test lab 1.0.0, two made-up vaults, all 11 situations each | No damage. 10 situations fine, 1 to look at, the same in both |
 | The set in those trials | 51 notes at once: changed, made, rewritten and deleted |
 | Large vault of 5,418 files | 2.2 seconds, from plan to applied |

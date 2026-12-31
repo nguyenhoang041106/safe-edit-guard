@@ -67,12 +67,15 @@ def _yes(answer, question):
 
 
 def _apply(guard, answer, say, open_page):
-    plan = read_plan(_path(answer("File with the plan: ")))
-    done = guard.already(plan)
-    if done:
-        say(f"This plan was already applied as set {done}, and its notes are as it left them. Nothing was changed.")
+    file = _path(answer("File with the plan: "))
+    try:
+        plan = read_plan(file)
+        work = None if guard.already(plan) else guard.look(plan)
+    except Problem as e:
+        raise Problem("This plan cannot be applied. Nothing was changed.", *e.lines) from None
+    if work is None:
+        say("This plan was already applied, and its notes are as it left them. Nothing was changed.")
         return
-    work = guard.look(plan)
     page = save_page(guard, work)
     say(as_text(work, whole=False))
     say(f"\nEvery line that changes is on the page that opens now. If it does not open: {page}")

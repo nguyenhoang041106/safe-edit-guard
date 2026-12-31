@@ -6,12 +6,12 @@ from guard import VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = "safe-edit-guard"
-LEFT_OUT = {".git", "dist", "__pycache__", "settings.json", ".gitignore", ".gitattributes"}
+LEFT_OUT = {".git", "dist", ".ruff_cache", "__pycache__", "settings.json", ".gitignore", ".gitattributes"}
 
 
 def main():
     os.makedirs(os.path.join(HERE, "dist"), exist_ok=True)
-    target = os.path.join(HERE, "dist", f"{TOP}-{VERSION}.zip")
+    target = os.path.join(HERE, "dist", ".ruff_cache", f"{TOP}-{VERSION}.zip")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for folder, below, names in os.walk(HERE):
             below[:] = sorted(d for d in below if d not in LEFT_OUT and not d.endswith(" - safe edits"))
