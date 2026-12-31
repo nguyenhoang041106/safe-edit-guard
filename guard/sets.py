@@ -391,9 +391,15 @@ class Guard:
             data = files.read(os.path.join(self._sets(), name, "set.json"))
             if data is not None:
                 try:
-                    found.append(json.loads(data))
-                except ValueError:
+                    record = json.loads(data)
+                    known = record["version"]
+                    if known == 1:  # is everything there?
+                        [record[what] for what in ("id", "title", "made", "state", "plan", "folders")] + [n["note"] for n in record["notes"]]
+                except (ValueError, TypeError, KeyError):
                     raise Problem(f"The record of set {name} is damaged: {os.path.join(self._sets(), name)}") from None
+                if known != 1:
+                    raise Problem(f"Set {name} was made by a newer version of the safe-edit guard. Use that version.")
+                found.append(record)
         return found
 
     def _save(self, record, state=None):

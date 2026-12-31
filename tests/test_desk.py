@@ -101,7 +101,8 @@ class Misfits(DeskTest):
 
     def test_of_two_changes_in_the_same_place_the_person_can_choose_one(self):
         self.open({"note": "log.md", "action": "edit", "changes": [{"find": "- first", "replace": "- one"}, {"find": "first", "replace": "1st"}]})
-        self.assertIn(FITS_NOT, self.ticks().values())
+        self.assertEqual((self.ticks()[1, 1], self.ticks()[1, 2]), (ON, FITS_NOT))
+        self.assertIn("same place as change 1", self.desk.rows()[2].why)
         self.desk.tick((1, 1))
         self.assertEqual((self.ticks()[1, 1], self.ticks()[1, 2]), (OFF, ON))
         self.desk.tick((1, 2))

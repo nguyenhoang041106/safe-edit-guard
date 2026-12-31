@@ -46,6 +46,7 @@ def edit(data, changes):
     note, misfits = _Note(text[start:]), {}
     for i, change in enumerate(changes):
         try:
+            note.number = i + 1
             note.add(change)
         except Problem as e:
             misfits[i] = str(e)
@@ -100,7 +101,8 @@ def _usual_end(text):
 class _Note:
     def __init__(self, text):
         self.text, self.end = text, _usual_end(text)
-        self.places = []      # start, end, order, new text
+        self.places = []      # start, end, number of the change, new text
+        self.number = 0
         self.properties = []  # for a note that has none yet
 
     def add(self, change):
@@ -125,14 +127,15 @@ class _Note:
             self.places.append((0, 0, -1, self.end.join(block)))
         out, at = [], 0
         for start, end, _, new in sorted(self.places):
-            if start < at:
-                raise Problem("two changes touch the same place in the note. Join them into one")
             out += [self.text[at:start], new]
             at = end
         return "".join(out) + self.text[at:]
 
     def _put(self, start, end, new):
-        self.places.append((start, end, len(self.places), new))
+        for a, b, number, _ in self.places:
+            if start < b and a < end or a < start == end < b or start < a == b < end:
+                raise Problem(f"it touches the same place as change {number}")
+        self.places.append((start, end, self.number, new))
 
     def _find(self, old, new):
         if not old:

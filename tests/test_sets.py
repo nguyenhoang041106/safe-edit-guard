@@ -442,5 +442,20 @@ class Put(VaultTest):
         self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o640)
 
 
+
+class Records(VaultTest):
+    def test_a_record_that_cannot_be_used_stops_everything_in_words(self):
+        self.apply(*THREE)
+        path = os.path.join(self.guard.keep, "sets", "0001", "set.json")
+        with open(path, "rb") as f:
+            good = f.read()
+        for bad, word in ((b"{", "damaged"), (b"[]", "damaged"), (b'{"version": 1}', "damaged"), (good.replace(b'"version": 1', b'"version": 2'), "newer")):
+            with open(path, "wb") as f:
+                f.write(bad)
+            for act in (self.guard.history, self.guard.undo, lambda: self.apply({"note": "index.md", "action": "edit", "changes": [{"at_end": "x"}]})):
+                with self.assertRaisesRegex(Problem, word):
+                    act()
+
+
 if __name__ == "__main__":
     unittest.main()

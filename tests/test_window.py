@@ -272,6 +272,16 @@ class WindowTest(VaultTest):
         self.assertIn("interrupted", self.text())
         self.assertTrue(self.usable("undo"))
 
+    def test_a_damaged_record_is_told_and_does_not_keep_the_window_closed(self):
+        self.open()
+        self.person.answers.append(True)
+        self.press("apply")
+        with open(os.path.join(self.guard.keep, "sets", "0001", "set.json"), "wb") as f:
+            f.write(bytes(40))
+        self.start()
+        self.assertIn("damaged", self.text())
+        self.assertFalse(self.usable("undo") or self.usable("history"))
+
     def test_an_unexpected_mistake_is_told_and_not_hidden(self):
         self.window.root.after(0, lambda: 1 / 0)
         self.window.root.update()

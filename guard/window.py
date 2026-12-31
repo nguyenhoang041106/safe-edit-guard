@@ -114,20 +114,27 @@ class Window:
             self.list.selection_set(picked)
             self.list.focus(picked[0])
         self.list.yview_moveto(top)
-        self._write(said)
+        last, self.trouble = None, ""
+        try:
+            last = desk.last()
+        except (Problem, OSError) as e:
+            self.trouble = show(str(e))
+        self._write(said, last)
         self.sum.configure(text=f"{summary(desk.work)}" if desk.work else "")
-        for name, can in (("plan", desk.guard), ("history", desk.guard), ("apply", desk.work), ("undo", desk.guard and desk.last())):
+        for name, can in (("plan", desk.guard), ("history", desk.guard and not self.trouble), ("apply", desk.work), ("undo", last)):
             self.buttons[name].state(["!disabled" if can else "disabled"])
 
-    def _write(self, said):
+    def _write(self, said, last):
         desk, text = self.desk, self.text
         text.configure(state="normal")
         text.delete("1.0", "end")
         self.places = {}
         for line in said:
             text.insert("end", line + "\n", "say")
-        if desk.guard:
-            if any(s.state == "unfinished" for s in desk.guard.history()):
+        if self.trouble:
+            text.insert("end", self.trouble + "\n", "warn")
+        elif desk.guard:
+            if last and last.state == "unfinished":
                 text.insert("end", "The last set was interrupted. Press “Take the last set back” first.\n", "warn")
             for line in rescued(desk.guard):
                 text.insert("end", line + "\n", "warn")

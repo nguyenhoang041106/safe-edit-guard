@@ -1,7 +1,7 @@
 """Changes inside one note: what is asked for happens, nothing else, or it is refused."""
 import unittest
 
-from guard.changes import edit, rewrite
+from guard.changes import Misfits, edit, rewrite
 from guard.problem import Problem
 
 
@@ -172,6 +172,15 @@ class Rewrite(unittest.TestCase):
             old = "".join(r.choice("abc") + r.choice(["\n", "\r\n"]) for _ in range(r.randrange(8))) + r.choice(["", "a"])
             new = "".join(r.choice("abcd") + "\n" for _ in range(r.randrange(8))) + r.choice(["", "b"])
             self.assertEqual(rewrite(old.encode(), new).decode().replace("\r\n", "\n"), new, (old, new))
+
+
+
+class SamePlace(unittest.TestCase):
+    def test_the_later_changes_do_not_fit(self):
+        changes = [{"find": "two", "replace": "2"}, {"property": "a", "set": 1}, {"find": "one two", "replace": "x"}, {"find": "three", "replace": "3"}, {"find": "wo", "replace": "y"}]
+        with self.assertRaises(Misfits) as caught:
+            edit(b"one two three\n", changes)
+        self.assertEqual(caught.exception.places, {2: "it touches the same place as change 1", 4: "it touches the same place as change 1"})
 
 
 if __name__ == "__main__":
