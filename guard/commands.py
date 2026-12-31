@@ -2,13 +2,14 @@
 import argparse
 import datetime
 import os
+import re
 import sys
 
 from . import VERSION, files
 from .make import make
-from .plan import load
+from .plan import leave_out, load
 from .preview import as_text, save_page, show
-from .problem import Problem, Stopped
+from .problem import Conflicts, Problem, Stopped, place
 from .sets import Guard
 
 DONE, STOPPED, UNUSABLE, PARTLY = 0, 1, 2, 3
@@ -32,8 +33,10 @@ def main(words):
             c.add_argument(place)
         return c
 
-    command("preview", "Shows what a plan would do. Changes no note.", "plan")
-    command("apply", "Applies a plan that was approved.", "plan").add_argument("--approve", metavar="CODE", required=True, help="the code from the preview")
+    shown, applied = command("preview", "Shows what a plan would do. Changes no note.", "plan"), command("apply", "Applies a plan that was approved.", "plan")
+    applied.add_argument("--approve", metavar="CODE", required=True, help="the code from the preview")
+    for c in (shown, applied):
+        c.add_argument("--leave-out", action="append", default=[], metavar="NUMBER", help="a note (2) or one change (2.1) to leave out, by its number in the preview")
     undo = command("undo", "Takes a whole set back, normally the last one.")
     undo.add_argument("set", nargs="?", help="the number of the set, from the history")
     undo.add_argument("--leave-changed", action="store_true", help="leave notes alone that were changed since, and take back the others")
@@ -69,17 +72,29 @@ def read_plan(path):
     return load(raw)
 
 
+def _chosen(args):
+    if wrong := [n for n in args.leave_out if not re.fullmatch(r"[1-9]\d{0,5}(\.[1-9]\d{0,5})?", n, re.A)]:
+        raise Problem(f"This is not a number from a preview, such as 2 or 2.1: {wrong[0]}")
+    plan = read_plan(args.plan)
+    places = [(int(note), int(change) if change else None) for note, _, change in (n.partition(".") for n in args.leave_out)]
+    return leave_out(plan, places) if places else plan
+
+
 def _preview(args):
     guard = Guard(args.vault, args.keep)
-    work = guard.look(read_plan(args.plan))
+    try:
+        work = guard.look(_chosen(args))
+    except Conflicts as e:
+        rest = " ".join(f"--leave-out {n}" for n in [*args.leave_out, *map(place, e.places)])
+        raise Problem("This plan does not fit the notes as they are now:", *e.lines, f"To see the rest without that, add: {rest}") from None
     print(as_text(work))
     print(f"The same as a page: {save_page(guard, work)}")
-    print("Nothing has been changed. To apply it: apply VAULT PLAN --approve CODE")
+    print("Nothing has been changed. To apply it: apply VAULT PLAN --approve CODE" + "".join(f" --leave-out {n}" for n in args.leave_out))
     return DONE
 
 
 def _apply(args):
-    guard, plan = Guard(args.vault, args.keep), read_plan(args.plan)
+    guard, plan = Guard(args.vault, args.keep), _chosen(args)
     done = guard.already(plan)
     if done:
         print(f"This plan was already applied as set {done}, and its notes are as it left them. Nothing was changed.")

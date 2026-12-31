@@ -143,7 +143,7 @@ class Look(VaultTest):
         with self.assertRaises(Problem) as caught:
             self.guard.look(self.plan({"note": "log.md", "action": "edit", "changes": [{"find": "zzz", "replace": ""}]},
                                       {"note": "no.md", "action": "edit", "changes": [{"at_end": "x"}]}))
-        self.assertEqual([line.split(":")[0] for line in caught.exception.lines], ["log.md", "no.md"])
+        self.assertEqual([line.split(":")[0] for line in caught.exception.lines], ["1.1  log.md", "2  no.md"])
 
     def test_a_plan_that_changes_nothing_is_refused(self):
         self.refused("nothing", {"note": "log.md", "action": "edit", "changes": [{"find": "first", "replace": "first"}]})
@@ -164,7 +164,9 @@ class Look(VaultTest):
         work = self.guard.look(self.plan({"note": "index.md", "action": "delete", "fingerprint": mark},
                                          {"note": "log.md", "action": "edit", "changes": [{"at_end": "[[New]]"}]},
                                          {"note": "New.md", "action": "create", "text": "x"}))
-        self.assertEqual([s.note for s in work.steps], ["New.md", "log.md", "index.md"])
+        self.assertEqual([s.note for s in work.steps], ["index.md", "log.md", "New.md"], "the person sees the order of the plan")
+        self.guard.apply(work.plan, work.code)
+        self.assertEqual(self.guard.history()[0].notes, ["New.md", "log.md", "index.md"])
 
     def test_warnings(self):
         def said(*notes):

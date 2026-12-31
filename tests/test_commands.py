@@ -68,6 +68,20 @@ class Commands(VaultTest):
         self.run_it("apply", self.vault, self.file, "--approve", self.code())
         self.assertIn("already applied", self.run_it("preview", self.vault, self.file)[1])
 
+    def test_parts_can_be_left_out(self):
+        self.save(THREE[0], {**THREE[1], "note": "index.md"}, THREE[2])
+        code, said = self.run_it("preview", self.vault, self.file)
+        self.assertEqual(code, 2)
+        self.assertIn("--leave-out 2", said)
+        code, said = self.run_it("preview", self.vault, self.file, "--leave-out", "2", "--leave-out", "3.1")
+        self.assertEqual(code, 0, said)
+        self.assertIn("1 note changes", said)
+        given = re.search(r"\b[0-9A-F]{4}-[0-9A-F]{4}\b", said).group()
+        self.assertEqual(self.run_it("apply", self.vault, self.file, "--approve", given, "--leave-out", "2")[0], 1, "another choice, another code")
+        self.assertEqual(self.run_it("apply", self.vault, self.file, "--approve", given, "--leave-out", "2", "--leave-out", "3.1")[0], 0)
+        self.assertIn("building", self.read("wiki/Đồ án.md"))
+        self.assertEqual(self.run_it("preview", self.vault, self.file, "--leave-out", "x")[0], 2)
+
     def test_undo_can_leave_what_was_changed_since(self):
         self.run_it("apply", self.vault, self.file, "--approve", self.code())
         self.write("log.md", "by hand")

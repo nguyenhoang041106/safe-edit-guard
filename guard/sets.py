@@ -14,9 +14,10 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import files
-from .changes import edit, opcodes, rewrite
+from .changes import MARK, Misfits, edit, opcodes, read_text, rewrite, short, tell
+from .merge import Clash, merge
 from .place import Places
-from .problem import Problem, Stopped
+from .problem import Conflicts, Problem, Stopped
 
 UNFINISHED = ("applying", "undoing")
 
@@ -32,6 +33,8 @@ class Step:
     date: int = None
     mode: int = None
     notices: list = field(default_factory=list)
+    number: int = 0
+    parts: list = field(default_factory=list)  # the number of each change and what it does
 
 
 @dataclass
@@ -65,18 +68,23 @@ class Guard:
 
     def look(self, plan):
         """Works out every note before and after. Writes nothing."""
-        places, steps, problems = Places(self.vault), [], []
+        places, steps, conflicts, open_notes = Places(self.vault), [], {}, self._open()
         for entry in plan.notes:
             try:
-                steps.append(self._step(places, entry))
+                step = self._step(places, entry)
+                step.number, step.parts = entry.number, [(n, tell(c)) for n, c in zip(entry.numbers, entry.changes)]
+                if step.note in open_notes:
+                    step.notices.append("This note was last open in Obsidian. If it still is, do not type in it while the set is applied or taken back.")
+                steps.append(step)
             except OSError as e:
-                problems.append(f"{entry.note}: it cannot be read ({e.strerror})")
+                conflicts[entry.number, None] = f"it cannot be read ({e.strerror})"
+            except Misfits as e:
+                conflicts.update({(entry.number, entry.numbers[i]): why for i, why in e.places.items()})
             except Problem as e:
-                problems += [f"{entry.note}: {line}" for line in e.lines]
-        if problems:
-            raise Problem(*problems)
+                conflicts[entry.number, None] = str(e)
+        if conflicts:
+            raise Conflicts(conflicts, {e.number: e.note for e in plan.notes})
         steps = [s for s in steps if s.before != s.after]
-        steps.sort(key=lambda s: (s.after is None) - (s.before is None))  # new notes first, so no link leads nowhere for a moment
         if not steps:
             raise Problem("This plan changes nothing: the notes already are as it wants them.")
         notices = list(plan.notices)
@@ -87,6 +95,9 @@ class Guard:
         done = self.already(plan)
         if done:
             notices.append(f"This very plan was already applied, as set {done}. The guard does not apply it a second time.")
+        elif any(s["plan"] == plan.sha and s["state"] == "applied" for s in self._records()):
+            number = next(s["id"] for s in reversed(self._records()) if s["plan"] == plan.sha and s["state"] == "applied")
+            notices.append(f"This plan was applied before, as set {number}, and its notes were changed since. Look whether something would come in twice.")
         self._warn_about_links(steps)
         what = [os.path.realpath(self.vault), plan.sha]
         what += [part for s in steps for part in (s.note, _sha(s.before), _sha(s.after))]
@@ -102,13 +113,43 @@ class Guard:
         if not there:
             return Step(note, path, entry.action, entry.why, None, entry.text.encode("utf-8"), notices=_warnings(note, "", entry.text))
         before, info = files.read(path), os.stat(path)
-        if entry.fingerprint and entry.fingerprint != "sha256:" + files.sha(before):
-            raise Problem("this note has changed since the plan was made. Ask for a new plan")
-        after = {"edit": lambda: edit(before, entry.changes), "rewrite": lambda: rewrite(before, entry.text), "delete": lambda: None}[entry.action]()
+        changed = bool(entry.fingerprint) and entry.fingerprint != "sha256:" + files.sha(before)
+        after = self._changed(entry, before) if changed else _after(entry, before, entry.text)
         notices = [] if after is None else _warnings(note, before.decode("utf-8"), after.decode("utf-8"))
+        if changed:
+            notices.append("This note has changed since the plan was made. The plan still fits it, and this is how both would look together. Look at it closely.")
         if not entry.fingerprint:
             notices.append("The plan has no fingerprint of this note, so nobody can tell whether the note changed since the plan was made.")
         return Step(note, path, entry.action, entry.why, before, after, info.st_mtime_ns, stat.S_IMODE(info.st_mode), notices)
+
+    def _changed(self, entry, before):
+        """The plan fitted to a note that is not the one it was made for."""
+        since = "this note has changed since the plan was made"
+        if entry.action == "edit":
+            try:
+                return edit(before, entry.changes)
+            except Misfits as e:
+                raise Misfits({i: f"{why} ({since})" for i, why in e.places.items()}) from None
+        if entry.base is None:
+            raise Problem(f"{since}. Ask for a new plan")
+        try:
+            return _after(entry, before, merge(entry.base, _plain(before), entry.text))
+        except Clash as e:
+            raise Problem(f"{since}, and in the same place as the plan: {short(' ⏎ '.join(e.lines) or 'lines were removed')}. Ask for a new plan") from None
+
+    def _open(self):
+        """The notes that Obsidian had open when it last wrote that down."""
+        try:
+            left = [json.loads(files.read(os.path.join(self.vault, ".obsidian", "workspace.json")) or b"{}")]
+        except (ValueError, OSError, RecursionError):
+            return set()
+        found = set()
+        while left:
+            item = left.pop()
+            if isinstance(item, dict) and isinstance(item.get("file"), str):
+                found.add(item["file"])
+            left += item.values() if isinstance(item, dict) else item if isinstance(item, list) else []
+        return found
 
     def _warn_about_links(self, steps):
         gone = [s for s in steps if s.after is None and s.note.endswith(".md")]
@@ -149,12 +190,13 @@ class Guard:
             return self._write(work, record)
 
     def _record(self, work):
+        work.steps.sort(key=lambda s: (s.after is None) - (s.before is None))  # new notes first, so no link leads nowhere for a moment
         os.makedirs(os.path.join(self.keep, "sets"), exist_ok=True)
         if os.stat(self.keep).st_dev != os.stat(self.vault).st_dev:
             raise Problem(f"The folder for undo has to be on the same drive as the vault: {self.keep}")
         numbers = [int(name[:4]) for name in os.listdir(self._sets()) if re.match(r"\d{4}$", name)]
         record = {"format": "edit-set", "version": 1, "id": f"{max(numbers, default=0) + 1:04d}", "title": work.plan.title, "made_by": work.plan.made_by,
-                  "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha,
+                  "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha, "left_out": work.plan.left_out,
                   "vault": self.vault, "folders": self._missing_folders(work.steps),
                   "notes": [{"note": s.note, "action": s.action, "why": s.why, "before": _sha(s.before), "after": _sha(s.after),
                              "date": s.date, "mode": s.mode} for s in work.steps]}
@@ -308,6 +350,17 @@ class Guard:
                 if os.name == "nt":
                     f.seek(0)
                     msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _after(entry, before, text):
+    if entry.action == "edit":
+        return edit(before, entry.changes)
+    return rewrite(before, text) if entry.action == "rewrite" else None
+
+
+def _plain(data):
+    """The text of a note with plain line ends, for comparing."""
+    return read_text(data).removeprefix(MARK).replace("\r\n", "\n")
 
 
 def _sha(data):

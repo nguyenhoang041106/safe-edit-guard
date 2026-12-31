@@ -15,6 +15,14 @@ KINDS = [{"find", "replace"}, {"after", "add"}, {"before", "add"}, {"at_end"}, {
 LINE_END = r"(?:\r\n|(?<!\r)\n)"
 
 
+class Misfits(Problem):
+    """Changes that do not fit the note: the reason for each, by its place in the list."""
+
+    def __init__(self, places):
+        super().__init__(*places.values())
+        self.places = places
+
+
 def read_text(data):
     try:
         return data.decode("utf-8")
@@ -35,14 +43,14 @@ def clean(text, what="text"):
 def edit(data, changes):
     text = read_text(data)
     start = len(MARK) if text.startswith(MARK) else 0
-    note, problems = _Note(text[start:]), []
-    for change in changes:
+    note, misfits = _Note(text[start:]), {}
+    for i, change in enumerate(changes):
         try:
             note.add(change)
         except Problem as e:
-            problems += e.lines
-    if problems:
-        raise Problem(*problems)
+            misfits[i] = str(e)
+    if misfits:
+        raise Misfits(misfits)
     return (text[:start] + note.result()).encode("utf-8")
 
 
@@ -206,6 +214,18 @@ def _value(name, value):
              or value == "-" or ": " in value or " #" in value or value.endswith(":") or "\t" in value
              or re.fullmatch(r"true|false|yes|no|on|off|y|n|null|~|" + number, value, re.I))
     return json.dumps(value, ensure_ascii=False) if risky else value
+
+
+def tell(change):
+    """One change in one line, for the person who decides about it."""
+    if "property" in change:
+        return f"{change['property']}: {change['set']}"
+    if "find" in change:
+        return f"{short(change['find'], 60)} becomes {short(change['replace'], 60)}" if change["replace"] else f"removes {short(change['find'], 60)}"
+    if "at_end" in change:
+        return f"adds at the end {short(change['at_end'], 60)}"
+    side = "after" if "after" in change else "before"
+    return f"adds {side} {short(change[side], 40)} {short(change['add'], 60)}"
 
 
 def short(text, most=80):

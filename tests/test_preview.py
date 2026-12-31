@@ -2,6 +2,7 @@
 import re
 import unittest
 
+from guard.plan import leave_out
 from guard.preview import as_page, as_text
 from tests.helpers import THREE, VaultTest
 
@@ -24,6 +25,17 @@ class Preview(VaultTest):
             self.assertIn("The log was behind", shown)
             self.assertIn("no fingerprint", shown)
             self.assertIn(work.code, shown)
+
+    def test_changes_are_numbered_as_in_the_plan_so_that_one_can_be_left_out(self):
+        plan = self.plan({"note": "log.md", "action": "edit", "changes": [{"at_end": "a"}, {"find": "first", "replace": "1"}, {"property": "status", "set": "done"},
+                                                                          {"after": "# Log", "add": "b"}, {"find": "\n- ", "replace": ""}]},
+                         {"note": "index.md", "action": "edit", "changes": [{"at_end": "a"}]})
+        work = self.guard.look(leave_out(plan, [(1, 1), (1, 5)]))
+        for shown in (as_text(work), as_page(work, self.vault)):
+            for part in ("1.2 ", "“first” becomes “1”", "1.3 ", "status: done", "1.4 ", "adds after “# Log” “b”", "Left out: 1.1, 1.5"):
+                self.assertIn(part, shown)
+            self.assertNotIn("1.1  ", shown)
+            self.assertNotIn("2.1  ", shown, "one change needs no number of its own")
 
     def test_a_deletion_shows_the_whole_old_text(self):
         self.write("old.md", "".join(f"line {i}\n" for i in range(50)))

@@ -4,15 +4,15 @@ import json
 import math
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .changes import KINDS, clean
-from .problem import Problem
+from .problem import Problem, place
 
 ENDINGS = (".md", ".canvas", ".base")
 NEEDS = {"edit": ("changes",), "create": ("text",), "rewrite": ("text", "fingerprint"), "delete": ("fingerprint",)}
 FIELDS = {"format", "version", "title", "made_by", "generated", "notes"}
-NOTE_FIELDS = {"note", "action", "why", "fingerprint", "changes", "text"}
+NOTE_FIELDS = {"note", "action", "why", "fingerprint", "changes", "text", "base"}
 RESERVED = {"con", "prn", "aux", "nul"} | {f"{name}{n}" for name in ("com", "lpt") for n in range(1, 10)}
 
 
@@ -24,6 +24,9 @@ class Entry:
     fingerprint: str = ""
     changes: list = field(default_factory=list)
     text: str = ""
+    base: str = None    # the text that `rewrite` was made from
+    number: int = 0     # its place in the plan, and those of its changes, as the person sees them
+    numbers: list = field(default_factory=list)
 
 
 @dataclass
@@ -34,10 +37,28 @@ class Plan:
     notes: list
     notices: list
     raw: bytes
+    left_out: tuple = ()
 
     @property
     def sha(self):
-        return hashlib.sha256(self.raw).hexdigest()
+        return hashlib.sha256(self.raw + "".join(f"\n{place(at)}" for at in self.left_out).encode()).hexdigest()
+
+
+def leave_out(plan, places):
+    """The plan without some notes or changes, named as (number of the note, number of the change or None)."""
+    known = {(e.number, n) for e in plan.notes for n in (None, *e.numbers)}
+    for at in places:
+        if at not in known:
+            raise Problem(f"There is no {place(at)} in the plan.")
+    notes = []
+    for e in plan.notes:
+        keep = [i for i, n in enumerate(e.numbers) if (e.number, n) not in places]
+        if (e.number, None) not in places and (keep or not e.numbers):
+            notes.append(replace(e, changes=[e.changes[i] for i in keep], numbers=[e.numbers[i] for i in keep]))
+    if not notes:
+        raise Problem("Nothing is left of the plan.")
+    left = {*plan.left_out, *places}
+    return replace(plan, notes=notes, left_out=tuple(sorted(left, key=lambda at: (at[0], at[1] or 0))))
 
 
 def load(raw):
@@ -81,6 +102,7 @@ def load(raw):
         label = f"note {number}" if not isinstance(name, str) or not name.strip() else name.replace("\n", " ")
         try:
             entry = _entry(item)
+            entry.number, entry.numbers = number, [n for n, _ in enumerate(entry.changes, 1)]
             _unknown(set(item) - NOTE_FIELDS, label, notices)
             for change in entry.changes:
                 if isinstance(change, dict):
@@ -123,6 +145,11 @@ def _entry(item):
     if "text" in NEEDS[action]:
         try:
             entry.text = clean(item.get("text"), "text")
+        except Problem as e:
+            problems += e.lines
+    if action == "rewrite" and item.get("base") is not None:
+        try:
+            entry.base = clean(item["base"], "base")
         except Problem as e:
             problems += e.lines
     mark = item.get("fingerprint")

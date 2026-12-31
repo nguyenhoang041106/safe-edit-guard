@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 
 from . import files
 from .changes import opcodes
+from .problem import place
 
 AROUND = 3  # unchanged lines shown before and after a change
 VERBS = {"edit": "changes", "rewrite": "changes", "create": "new", "delete": "deleted"}
@@ -20,12 +21,21 @@ def summary(work):
     return ", ".join(parts)
 
 
+def numbered(step):
+    """The changes of a note with their numbers. A single change needs none."""
+    return [f"{step.number}.{n}  {show(what)}" for n, what in step.parts] if len(step.parts) > 1 else []
+
+
+def left_out(plan):
+    return f"Left out: {', '.join(place(at) for at in plan.left_out)}" if plan.left_out else ""
+
+
 def as_text(work, whole=True):
     plan = work.plan
     out = [f"Plan: {show(plan.title)}", *[f"From: {show(' '.join(filter(None, [plan.made_by, plan.generated])))}"] * bool(plan.made_by or plan.generated),
-           f"{summary(work)}.", *(f"! {show(n)}" for n in work.notices)]
-    for number, s in enumerate(work.steps, 1):
-        out += ["", f"{number}. {show(s.note)} ({VERBS[s.action]})", *[f"   {show(s.why)}"] * bool(s.why), *(f"   ! {show(n)}" for n in s.notices)]
+           f"{summary(work)}.", *filter(None, [left_out(plan)]), *(f"! {show(n)}" for n in work.notices)]
+    for s in work.steps:
+        out += ["", f"{s.number}. {show(s.note)} ({VERBS[s.action]})", *[f"   {show(s.why)}"] * bool(s.why), *(f"   {n}" for n in numbered(s)), *(f"   ! {show(n)}" for n in s.notices)]
         for block in _blocks(s) if whole else []:
             if isinstance(block, str):
                 out.append(f"   {block}")
@@ -38,7 +48,7 @@ def as_text(work, whole=True):
 def as_page(work, vault):
     e = lambda text: html.escape(show(text)).replace("\n", "<br>")
     plan, out = work.plan, []
-    for number, s in enumerate(work.steps, 1):
+    for s in work.steps:
         rows = []
         for block in _blocks(s):
             if isinstance(block, str):
@@ -51,10 +61,11 @@ def as_page(work, vault):
                 rows.append(f'<tr class="{ {"-": "old", "+": "new", " ": "same"}[sign] }"><td>{old or ""}</td><td>{new or ""}</td><td>{sign}</td><td class="text">{text}</td></tr>')
         notices = "".join(f'<p class="notice">{e(n)}</p>' for n in s.notices)
         why = f"<p>{e(s.why)}</p>" if s.why else ""
-        out.append(f'<details open><summary><span>{number}. {e(s.note)}</span> <em class="{VERBS[s.action]}">{VERBS[s.action]}</em></summary>'
+        why += "".join(f'<p class="soft">{e(n)}</p>' for n in numbered(s))
+        out.append(f'<details open><summary><span>{s.number}. {e(s.note)}</span> <em class="{VERBS[s.action]}">{VERBS[s.action]}</em></summary>'
                    f'{why}{notices}<div class="lines"><table>{"".join(rows)}</table></div></details>')
     source = " ".join(filter(None, [plan.made_by, plan.generated]))
-    return PAGE.format(title=e(plan.title), source=f"<p>From: {e(source)}</p>" if source else "", summary=e(summary(work)), vault=e(vault), code=work.code,
+    return PAGE.format(title=e(plan.title), source=f"<p>From: {e(source)}</p>" if source else "", summary=e(". ".join(filter(None, [summary(work), left_out(plan)]))), vault=e(vault), code=work.code,
                        notices="".join(f'<p class="notice">{e(n)}</p>' for n in work.notices), notes="\n".join(out))
 
 

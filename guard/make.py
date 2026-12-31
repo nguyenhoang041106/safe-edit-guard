@@ -26,7 +26,7 @@ def make(before, after, title, made_by="", generated="", delete=()):
         elif was is None:
             notes.append({"note": name, "action": "create", "text": _text(name, now)})
         elif was != now:
-            notes.append({"note": name, "action": "rewrite", "fingerprint": "sha256:" + sha(was), "text": _text(name, now)})
+            notes.append({"note": name, "action": "rewrite", "fingerprint": "sha256:" + sha(was), "text": _text(name, now), "base": _text(name, was)})
     if not notes:
         raise Problem("The notes in both folders are the same, so there is nothing to plan.", *left)
     plan = {"format": "edit-plan", "version": 1, "title": title, "made_by": made_by, "generated": generated, "notes": notes}

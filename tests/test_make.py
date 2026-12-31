@@ -40,6 +40,12 @@ class Make(VaultTest):
         with self.assertRaisesRegex(Problem, "changed since the plan was made"):
             self.guard.look(plan)
 
+    def test_new_lines_in_the_vault_are_kept_where_the_plan_changes_something_else(self):
+        self.put(self.new, "log.md", "# Log of the pump\n- first\n")
+        self.write("log.md", "# Log\r\n- first\r\n- by hand\r\n")
+        step = self.guard.look(load(make(self.old, self.new, "T")[0])).steps[0]
+        self.assertEqual(step.after.decode(), "# Log of the pump\r\n- first\r\n- by hand\r\n")
+
     def test_a_copy_that_is_gone_is_only_deleted_when_named(self):
         os.remove(os.path.join(self.new, "index.md"))
         self.put(self.new, "log.md", "# Log\n")
