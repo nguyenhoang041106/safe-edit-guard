@@ -162,21 +162,30 @@ class Questions(VaultTest):
             self.assertIn("Nothing was changed", self.talk(self.vault, "1", self.file, word, "4"))
         self.assertEqual(self.state(), before)
 
-    def test_a_note_that_changes_while_the_person_reads_stops_it(self):
+    def test_a_note_that_changes_while_the_person_reads_is_shown_again(self):
+        self.change_while_reading("yes", "yes", "4")
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n- by hand\r\n- second\r\n")
+        self.assertEqual(len(self.opened), 2)
+
+    def test_and_is_not_changed_without_a_new_yes(self):
+        said = self.change_while_reading("yes", "no", "4")
+        self.assertIn("Not applied", said)
+        self.assertNotIn("second", self.read("log.md"))
+        self.assertFalse(os.path.exists(self.at("wiki/new/Mới.md")))
+
+    def change_while_reading(self, *words):
         from guard.questions import ask
-        answers = iter([self.vault, "1", self.file, "yes", "4"])
+        answers = iter([self.vault, "1", self.file, *words])
         said = []
 
         def answer(question):
             word = next(answers)
-            if word == "yes":
+            if word == "yes" and "by hand" not in self.read("log.md"):
                 self.write("log.md", "# Log\r\n- first\r\n- by hand\r\n")
             return word
 
         ask(self.settings, answer, lambda *words: said.append(" ".join(words)), self.opened.append)
-        self.assertIn("Not applied", "\n".join(said))
-        self.assertNotIn("second", self.read("log.md"))
-        self.assertFalse(os.path.exists(self.at("wiki/new/Mới.md")))
+        return "\n".join(said)
 
     def test_mistakes_are_asked_again(self):
         said = self.talk("", self.vault + "x", self.vault, "9", "1", self.file + "x", "2", "3", "4")
@@ -185,9 +194,23 @@ class Questions(VaultTest):
 
     def test_a_plan_that_does_not_fit_says_that_nothing_was_changed(self):
         self.write("wiki/new/Mới.md", "by hand")
-        said = self.talk(self.vault, "1", self.file, "4")
+        said = self.talk(self.vault, "1", self.file, "no", "4")
         self.assertIn("already a note with this name", said)
         self.assertIn("Nothing was changed", said)
+
+    def test_the_rest_of_such_a_plan_can_be_applied(self):
+        self.write("wiki/new/Mới.md", "by hand")
+        said = self.talk(self.vault, "1", self.file, "yes", "yes", "4")
+        self.assertIn("Left out: 2", said)
+        self.assertEqual(self.read("wiki/new/Mới.md"), "by hand")
+        self.assertIn("- second", self.read("log.md"))
+
+    def test_a_plan_of_which_nothing_fits(self):
+        self.write("wiki/new/Mới.md", "by hand")
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump({"format": "edit-plan", "version": 1, "title": "One", "notes": [THREE[1]]}, f)
+        said = self.talk(self.vault, "1", self.file, "yes", "4")
+        self.assertIn("Nothing is left of the plan", said)
 
     def test_the_code_for_programs_is_not_shown_to_a_person_who_types_yes(self):
         self.assertNotIn("Code of this preview", self.talk(self.vault, "1", self.file, "no", "4"))

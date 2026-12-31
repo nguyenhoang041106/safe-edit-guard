@@ -17,7 +17,7 @@ from . import files
 from .changes import MARK, Misfits, edit, opcodes, read_text, rewrite, short, tell
 from .merge import Clash, merge
 from .place import Places
-from .problem import Conflicts, Problem, Stopped
+from .problem import Changed, Conflicts, Problem, Stopped
 
 UNFINISHED = ("applying", "undoing")
 
@@ -193,7 +193,7 @@ class Guard:
                 raise Stopped(f"The last set, “{open_sets[0]['title']}”, was interrupted. Use undo first. Then this plan can be applied.")
             work = self.look(plan)
             if work.code != code:
-                raise Stopped("Not applied. A note or the plan has changed since this was approved, or the code is not the one from the preview. "
+                raise Changed("Not applied. A note or the plan has changed since this was approved, or the code is not the one from the preview. "
                               "Look at a new preview.")
             record = self._record(work)
             return self._write(work, record)

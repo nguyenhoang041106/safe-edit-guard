@@ -7,7 +7,8 @@ import webbrowser
 from . import VERSION, files
 from .commands import describe, read_plan, rescued, taken_back
 from .preview import as_text, save_page, show
-from .problem import Problem, Stopped
+from .plan import leave_out
+from .problem import Changed, Conflicts, Problem, Stopped
 from .sets import Guard
 
 
@@ -72,11 +73,25 @@ def _apply(guard, answer, say, open_page):
     file = _path(answer("File with the plan: "))
     try:
         plan = read_plan(file)
-        work = None if guard.already(plan) else guard.look(plan)
+        if guard.already(plan):
+            say("This plan was already applied, and its notes are as it left them. Nothing was changed.")
+        else:
+            _decide(guard, plan, answer, say, open_page)
+    except Stopped:
+        raise
     except Problem as e:
         raise Problem("This plan cannot be applied. Nothing was changed.", *e.lines) from None
-    if work is None:
-        say("This plan was already applied, and its notes are as it left them. Nothing was changed.")
+
+
+def _decide(guard, plan, answer, say, open_page):
+    try:
+        work = guard.look(plan)
+    except Conflicts as e:
+        say(show("\n".join(["This plan does not fit the notes as they are now:", *e.lines])))
+        if not _yes(answer, "Look at the rest without that?"):
+            say("Nothing was changed.")
+            return
+        _decide(guard, leave_out(plan, [*e.places]), answer, say, open_page)
         return
     page = save_page(guard, work)
     say(as_text(work, whole=False))
@@ -85,7 +100,12 @@ def _apply(guard, answer, say, open_page):
     if not _yes(answer, "Apply all of it?"):
         say("Nothing was changed.")
         return
-    guard.apply(plan, work.code)
+    try:
+        guard.apply(plan, work.code)
+    except Changed as e:
+        say(show(str(e)), "It is shown again as it would be now.")
+        _decide(guard, plan, answer, say, open_page)
+        return
     say("Applied. Choice 2 takes all of it back.")
 
 
