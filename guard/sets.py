@@ -54,6 +54,12 @@ class Set:
     notes: list
 
 
+@dataclass
+class Back:
+    left: list    # notes that could not go back and stay as they are
+    joined: list  # notes that went back and keep what was written in them since
+
+
 class Guard:
     def __init__(self, vault, keep=None):
         self.vault = os.path.abspath(vault)
@@ -211,8 +217,7 @@ class Guard:
         return record
 
     def _write(self, work, record):
-        why = None
-        done = []
+        why, name, done, number = None, None, [], len(work.steps)
         try:
             for folder in record["folders"]:
                 os.makedirs(os.path.join(self.vault, *folder.split("/")), exist_ok=True)
@@ -223,27 +228,39 @@ class Guard:
         except files.Changed:
             why = f"{name} was changed by somebody else at this moment."
         except OSError as e:
-            why = f"{name if len(done) < len(work.steps) else 'A folder'} could not be written ({e.strerror})."
+            why = f"{name or 'A folder'} could not be written ({e.strerror})."
+            number = len(done)
             if "read-only" not in str(e.strerror):
                 why += " Close programs that use it."
         if why is None:
             self._save(record, "applied")
             return record["id"]
-        changed, stuck = self._back(record, [i for i in range(len(done))])
+        turned = list(range(len(done)))
+        with contextlib.suppress(OSError):  # the computer can say no although it did it
+            if name and number < len(work.steps) and _sha(files.read(work.steps[number].path)) == record["notes"][number]["after"]:
+                turned.append(number)
+        left, joined, stuck = self._back(record, turned)
         if stuck:
             raise Stopped(f"Not applied. {why}", f"These notes could not go back yet: {', '.join(stuck)}. Use undo to finish that.")
-        if changed:
+        if left:
             self._save(record, "partly undone")
             raise Stopped(f"Not applied. {why}", "The other notes are as they were, except these, which were edited in the meantime and keep both "
-                          f"the edit and the change from the plan: {', '.join(changed)}.",
+                          f"the edit and the change from the plan: {', '.join(left)}.",
                           f"How they were before is in {os.path.join(self._sets(), record['id'])}")
-        shutil.rmtree(os.path.join(self._sets(), record["id"]))
+        self._save(record, "undone")
+        if joined:
+            raise Stopped(f"Not applied. {why} Nothing of the plan is left.", f"These notes were edited in the meantime and keep that edit: {', '.join(joined)}.")
+        shutil.rmtree(os.path.join(self._sets(), record["id"]), ignore_errors=True)
         raise Stopped(f"Not applied. {why} Nothing was changed.")
 
     # Taking back
 
     def undo(self, id=None, leave_changed=False):
-        """Takes a whole set back, the last one if none is named. Gives the notes that were left alone."""
+        """Takes a whole set back, the last one if none is named.
+
+        What was written in its notes since stays, where it is in other lines than the set. Notes where it is in the same
+        lines stop undo, or are left alone if the person wants that.
+        """
         with self.alone():
             records = self._records()
             unfinished = [s for s in records if s["state"] in UNFINISHED]
@@ -253,41 +270,82 @@ class Guard:
             if not can:
                 raise Problem("There is nothing to undo." if id is None else f"There is no set {id} that could be taken back now.")
             record = can[-1]
-            changed = [n["note"] for n in record["notes"] if _sha(files.read(self._at(n))) not in (n["before"], n["after"])]
-            if changed and not leave_changed:
-                raise Stopped(f"Not undone, and nothing was touched. These notes were changed after the set “{record['title']}”: {', '.join(changed)}.",
+            alone = {}
+            for i, n in enumerate(record["notes"]):
+                try:
+                    self._without(record, i, files.read(self._at(n)))
+                except Problem as e:
+                    alone[i] = f"{n['note']}: {e}"
+                except OSError as e:
+                    raise Stopped(f"Not undone, and nothing was touched. {n['note']} cannot be read now ({e.strerror}). Close programs that use it.") from None
+            if alone and not leave_changed:
+                raise Stopped(f"Not undone, and nothing was touched. Some notes of the set “{record['title']}” cannot go back:", *alone.values(),
                               "If a newer set changed them, undo that one first. Or take back all the others and leave these as they are.")
             self._save(record, "undoing")
-            late, stuck = self._back(record, [i for i, n in enumerate(record["notes"]) if n["note"] not in changed])
+            left, joined, stuck = self._back(record, [i for i in range(len(record["notes"])) if i not in alone])
             if stuck:
                 raise Stopped(f"Not finished. These notes could not be written: {', '.join(stuck)}. Close programs that use them and use undo again.")
-            left = changed + late
+            left = [n["note"] for i, n in enumerate(record["notes"]) if i in alone or n["note"] in left]
             self._save(record, "partly undone" if left else "undone")
-            return left
+            return Back(left, joined)
+
+    def _without(self, record, i, now):
+        """What a note should hold after the set is taken out of it, if this is what it holds now."""
+        n = record["notes"][i]
+        if _sha(now) in (n["before"], n.get("joined", "")):
+            return now
+        before, after = (files.read(self._copy(record, i, name)) if n[name] else None for name in ("before", "after"))
+        if (_sha(before), _sha(after)) != (n["before"], n["after"]):
+            raise Problem("the copy that undo needs is damaged")
+        if now == after:
+            return before
+        if now is None:
+            raise Problem("it was deleted after the set")
+        if after is None:
+            raise Problem("the set deleted it, and it was made again")
+        if before is None:
+            raise Problem("the set made it, and something was written in it since")
+        try:
+            return rewrite(now, merge(_plain(after), _plain(now), _plain(before)))
+        except Clash as e:
+            raise Problem(f"it was changed after the set in the same place: {short(' ⏎ '.join(e.lines) or 'lines were removed')}") from None
 
     def _back(self, record, numbers):
-        """Notes back to how they were, the last one first. Gives those that somebody edited and those that could not be written."""
-        changed, stuck = [], []
+        """Notes back to how they were, the last one first. Gives those that stay, those that keep later lines, and those that could not be written."""
+        left, joined, stuck = [], [], []
         for i in reversed(numbers):
-            n = record["notes"][i]
-            try:
-                path = self._at(n)
-                if _sha(files.read(path)) == n["before"]:
+            n, path = record["notes"][i], self._at(record["notes"][i])
+            for _ in range(5):  # again if somebody saves the note at this very moment
+                try:
+                    now = files.read(path)
+                    want = self._without(record, i, now)
+                    later = _sha(now) != n["after"] and _sha(now) != n["before"]
+                    if later:
+                        joined.append(n["note"])
+                    if want == now:
+                        break
+                    if later:
+                        files.keep_whole(self._copy(record, i, "now"), now)
+                        n.update(now=_sha(now), joined=_sha(want))
+                        self._save(record)
+                    if want is not None:
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                    files.put(path, want, now, self.keep, None if later else n["date"], n["mode"])
+                    break
+                except files.Changed:
                     continue
-                before, after = (files.read(self._copy(record, i, name)) if n[name] else None for name in ("before", "after"))
-                if (_sha(before), _sha(after)) != (n["before"], n["after"]):
-                    raise OSError(0, "its copy is damaged")
-                if before is not None:
-                    os.makedirs(os.path.dirname(path), exist_ok=True)
-                files.put(path, before, after, self.keep, n["date"], n["mode"])
-            except files.Changed:
-                changed.append(n["note"])
-            except OSError:
-                stuck.append(n["note"])
+                except Problem:
+                    left.append(n["note"])
+                    break
+                except OSError:
+                    stuck.append(n["note"])
+                    break
+            else:
+                left.append(n["note"])
         for folder in reversed(record["folders"]):
             with contextlib.suppress(OSError):
                 os.rmdir(os.path.join(self.vault, *folder.split("/")))
-        return changed, stuck
+        return left, [n["note"] for n in record["notes"] if n["note"] in joined and n["note"] not in left], stuck
 
     # The records
 

@@ -105,14 +105,20 @@ def _apply(args):
 
 def _undo(args):
     try:
-        left = Guard(args.vault, args.keep).undo(args.set, args.leave_changed)
+        back = Guard(args.vault, args.keep).undo(args.set, args.leave_changed)
     except Stopped as e:
         raise Stopped(*e.lines, *["To do that: undo VAULT --leave-changed"] * ("Not undone" in e.lines[0])) from None
-    if left:
-        print(f"Taken back, except these notes, which were changed since and stay as they are: {show(', '.join(left))}")
-        return PARTLY
-    print("The whole set is taken back. The notes are as they were before it.")
-    return DONE
+    print(taken_back(back))
+    return PARTLY if back.left else DONE
+
+
+def taken_back(back):
+    said = [f"Taken back, except these notes, which stay as they are: {', '.join(back.left)}" if back.left else "The whole set is taken back."]
+    if back.joined:
+        said.append(f"What you wrote since is still there, your own lines are untouched: {', '.join(back.joined)}")
+    elif not back.left:
+        said.append("The notes are as they were before it.")
+    return show("\n".join(said))
 
 
 def _history(args):

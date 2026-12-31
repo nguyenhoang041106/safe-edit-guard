@@ -85,12 +85,15 @@ class Commands(VaultTest):
     def test_undo_can_leave_what_was_changed_since(self):
         self.run_it("apply", self.vault, self.file, "--approve", self.code())
         self.write("log.md", "by hand")
+        self.write("wiki/Đồ án.md", self.read("wiki/Đồ án.md") + "later\n")
         code, said = self.run_it("undo", self.vault)
         self.assertEqual(code, 1)
         self.assertIn("log.md", said)
         self.assertIn("--leave-changed", said)
         code, said = self.run_it("undo", self.vault, "--leave-changed")
         self.assertEqual(code, 3)
+        self.assertRegex(said, "your own lines.*wiki/Đồ án.md")
+        self.assertIn("building", self.read("wiki/Đồ án.md"))
         self.assertEqual(self.read("log.md"), "by hand")
         self.assertFalse(os.path.exists(self.at("wiki/new/Mới.md")))
 

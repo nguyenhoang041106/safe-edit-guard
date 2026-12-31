@@ -5,7 +5,7 @@ import pathlib
 import webbrowser
 
 from . import VERSION, files
-from .commands import describe, read_plan
+from .commands import describe, read_plan, taken_back
 from .preview import as_text, save_page, show
 from .problem import Problem, Stopped
 from .sets import Guard
@@ -97,13 +97,13 @@ def _undo(guard, answer, say, open_page):
         say("Nothing was changed.")
         return
     try:
-        left = guard.undo(last.id)
+        back = guard.undo(last.id)
     except Stopped as e:
         say(show(str(e)))
         if not e.lines[0].startswith("Not undone") or not _yes(answer, "Leave these as they are and take back the others?"):
             return
-        left = guard.undo(last.id, leave_changed=True)
-    say(show(f"Taken back, except: {', '.join(left)}") if left else "All of it is taken back. The notes are as they were before.")
+        back = guard.undo(last.id, leave_changed=True)
+    say(taken_back(back))
 
 
 def _history(guard, answer, say, open_page):

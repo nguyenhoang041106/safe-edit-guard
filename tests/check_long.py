@@ -74,7 +74,7 @@ def random_plans(rng, until):
             guard.apply(plan, work.code)
             plain = lambda folder: {n: d.decode("utf-8").removeprefix("\ufeff").replace("\r\n", "\n") for n, (d, _) in there(folder).items()}
             assert plain(vault) == plain(new), (plain(vault), plain(new))
-            assert guard.undo() == [] and there(vault) == before
+            assert guard.undo().left == [] and there(vault) == before
             rounds += 1
         shutil.rmtree(top)
     return rounds

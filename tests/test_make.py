@@ -34,7 +34,7 @@ class Make(VaultTest):
         self.assertEqual(self.read("wiki/new.md"), "# New\n")
 
     def test_the_plan_stops_if_the_vault_has_moved_on(self):
-        self.put(self.new, "log.md", "# Log\n- first\n- second\n")
+        self.put(self.new, "log.md", "# Log\n- changed\n- second\n")
         self.write("log.md", "# Log\r\n- by hand\r\n")
         plan = load(make(self.old, self.new, "T")[0])
         with self.assertRaisesRegex(Problem, "changed since the plan was made"):

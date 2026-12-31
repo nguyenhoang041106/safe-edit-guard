@@ -79,13 +79,13 @@ class AllOrNothing(VaultTest):
             return real(path, *rest)
         return mock.patch.object(files, "put", put)
 
-    def fail(self):
+    def refuse(self):
         raise PermissionError(13, "Permission denied")
 
     def test_a_file_that_cannot_be_written_takes_everything_back(self):
         before = self.state()
         for number in (1, 2, 3):
-            with self.subTest(number), self.during(number, self.fail), self.assertRaisesRegex(Stopped, "Nothing was changed"):
+            with self.subTest(number), self.during(number, self.refuse), self.assertRaisesRegex(Stopped, "Nothing was changed"):
                 self.apply(*THREE)
             self.assertEqual(self.state(), before)
             self.assertEqual(self.guard.history(), [])
@@ -110,13 +110,36 @@ class AllOrNothing(VaultTest):
         def edit_and_fail():
             with open(self.at("log.md"), "ab") as f:
                 f.write(b"- by hand\r\n")
-            self.fail()
-        with self.during(3, edit_and_fail), self.assertRaisesRegex(Stopped, "log.md") as caught:
+            self.refuse()
+        with self.during(3, edit_and_fail), self.assertRaisesRegex(Stopped, "Nothing of the plan is left") as caught:
             self.apply(*THREE)
-        self.assertNotIn("Nothing was changed", str(caught.exception))
-        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n- second\r\n- by hand\r\n")
+        self.assertIn("log.md", str(caught.exception))
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n- by hand\r\n")
         self.assertFalse(os.path.exists(self.at("wiki/new")))
         self.apply(THREE[2])  # nothing is blocked by it
+
+    def test_an_edit_in_the_very_line_of_the_plan_stays_with_it(self):
+        def edit_and_fail():
+            self.write("log.md", "# Log\r\n- first\r\n- second by hand\r\n")
+            self.refuse()
+        with self.during(3, edit_and_fail), self.assertRaisesRegex(Stopped, "log.md") as caught:
+            self.apply(*THREE)
+        self.assertIn("keep both", str(caught.exception))
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n- second by hand\r\n")
+        self.assertFalse(os.path.exists(self.at("wiki/new")))
+        self.apply(THREE[2])
+
+    def test_a_note_that_was_written_although_the_computer_said_no_goes_back_too(self):
+        before, real, count = self.state(), files.put, [0]
+
+        def put(path, *rest, **more):
+            count[0] += 1
+            real(path, *rest, **more)
+            if count[0] == 2:
+                self.refuse()
+        with mock.patch.object(files, "put", put), self.assertRaisesRegex(Stopped, "Nothing was changed"):
+            self.apply(*THREE)
+        self.assertEqual(self.state(), before)
 
 
 class Undo(VaultTest):
@@ -148,9 +171,17 @@ class Undo(VaultTest):
         self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n")
         self.assertIn("done", self.read("wiki/Đồ án.md"))
 
-    def test_an_older_set_waits_for_a_newer_one_on_the_same_note(self):
+    def test_an_older_set_goes_back_from_under_a_newer_one(self):
         first = self.apply(THREE[0])
         self.apply({"note": "log.md", "action": "edit", "changes": [{"at_end": "x"}]})
+        self.guard.undo(first)
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\nx\r\n")
+        self.guard.undo()
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n")
+
+    def test_an_older_set_waits_for_a_newer_one_on_the_same_line(self):
+        first = self.apply(THREE[0])
+        self.apply({"note": "log.md", "action": "edit", "changes": [{"find": "second", "replace": "x"}]})
         before = self.state()
         with self.assertRaisesRegex(Stopped, "log.md"):
             self.guard.undo(first)
@@ -158,16 +189,70 @@ class Undo(VaultTest):
 
     def test_a_note_changed_since_stops_undo_and_nothing_is_touched(self):
         self.apply(*THREE)
-        self.write("log.md", "# Log\r\n- first\r\n- second\r\n- by hand\r\n")
+        self.write("log.md", "# Log\r\n- first\r\n- second by hand\r\n")
         before = self.state()
         with self.assertRaisesRegex(Stopped, "log.md"):
             self.guard.undo()
         self.assertEqual(self.state(), before)
-        left = self.guard.undo(leave_changed=True)
-        self.assertEqual(left, ["log.md"])
+        back = self.guard.undo(leave_changed=True)
+        self.assertEqual((back.left, back.joined), (["log.md"], []))
         self.assertIn("by hand", self.read("log.md"))
         self.assertIn("building", self.read("wiki/Đồ án.md"))
         self.assertFalse(os.path.exists(self.at("wiki/new")))
+
+    def test_lines_written_since_stay_and_only_the_set_goes(self):
+        self.apply(*THREE)
+        self.write("log.md", "# Log\r\n- before\r\n- first\r\n- second\r\n- by hand\r\n")
+        self.write("wiki/Đồ án.md", "---\nstatus: done\n---\nText\n\nThêm một dòng.\n")
+        back = self.guard.undo()
+        self.assertEqual((back.left, back.joined), ([], ["log.md", "wiki/Đồ án.md"]))
+        self.assertEqual(self.read("log.md"), "# Log\r\n- before\r\n- first\r\n- by hand\r\n")
+        self.assertEqual(self.read("wiki/Đồ án.md"), "---\nstatus: building\n---\nText\n\nThêm một dòng.\n")
+        self.assertFalse(os.path.exists(self.at("wiki/new")))
+        self.assertEqual(self.guard.history()[-1].state, "undone")
+
+    def test_the_text_before_such_an_undo_is_kept_outside_the_vault(self):
+        self.apply(THREE[0])
+        self.write("log.md", "# Log\r\n- first\r\n- second\r\n- by hand\r\n")
+        self.guard.undo()
+        folder = os.path.join(self.guard.keep, "sets", "0001")
+        with open(os.path.join(folder, "1 now.md"), "rb") as f:
+            self.assertEqual(f.read(), b"# Log\r\n- first\r\n- second\r\n- by hand\r\n")
+
+    def test_a_new_note_that_was_written_in_since_is_not_deleted(self):
+        self.apply(*THREE)
+        self.write("wiki/new/Mới.md", "# Mới\nby hand\n")
+        with self.assertRaisesRegex(Stopped, "Mới.md"):
+            self.guard.undo()
+        self.assertEqual(self.guard.undo(leave_changed=True).left, ["wiki/new/Mới.md"])
+        self.assertEqual(self.read("wiki/new/Mới.md"), "# Mới\nby hand\n")
+
+    def test_a_note_that_is_no_longer_text_is_left_alone(self):
+        self.apply(THREE[0])
+        self.write("log.md", b"\xff\xfe")
+        with self.assertRaisesRegex(Stopped, "log.md"):
+            self.guard.undo()
+
+    def test_a_note_deleted_since_stays_deleted(self):
+        self.apply(THREE[0])
+        os.remove(self.at("log.md"))
+        with self.assertRaisesRegex(Stopped, "log.md"):
+            self.guard.undo()
+        self.assertEqual(self.guard.undo(leave_changed=True).left, ["log.md"])
+        self.assertFalse(os.path.exists(self.at("log.md")))
+
+    def test_a_note_saved_while_undo_is_at_work_keeps_that_too(self):
+        self.apply(*THREE)
+        real, done = files.put, []
+
+        def put(path, *rest, **more):
+            if path.endswith("log.md") and not done:
+                done.append(1)
+                self.write("log.md", "# Log\r\n- first\r\n- second\r\n- just now\r\n")
+            return real(path, *rest, **more)
+        with mock.patch.object(files, "put", put):
+            self.assertEqual(self.guard.undo().joined, ["log.md"])
+        self.assertEqual(self.read("log.md"), "# Log\r\n- first\r\n- just now\r\n")
 
     def test_a_folder_the_set_made_stays_if_something_is_in_it(self):
         self.apply(*THREE)
@@ -262,6 +347,28 @@ else:
                             self.guard.undo()
                     self.assertEqual(self.state(), before, (name, number, early))
         self.assertGreater(cuts, 6)
+
+    def test_undo_among_later_lines_that_was_cut_can_go_on(self):
+        plan = (*THREE, {"note": "index.md", "action": "edit", "changes": [{"find": "Index", "replace": "All notes"}]})
+        cuts = 0
+        for name in ("put", "keep_whole"):
+            for number in range(1, 12):
+                for early in (True, False):
+                    before = self.state()
+                    self.apply(*plan)
+                    for note in ("log.md", "index.md"):
+                        with open(self.at(note), "ab") as f:
+                            f.write(b"- later\r\n")
+                    if self.cut(name, number, early, undo=True):
+                        cuts += 1
+                        if self.guard.history()[-1].state != "undone":
+                            self.guard.undo()
+                    for note in ("log.md", "index.md"):
+                        self.assertEqual(self.read(note).encode(), before[note][0] + b"- later\r\n", (name, number, early))
+                        self.write(note, before[note][0])
+                    self.assertFalse(os.path.exists(self.at("wiki/new")))
+                    self.assertIn("building", self.read("wiki/Đồ án.md"))
+        self.assertGreater(cuts, 12)
 
     def test_two_at_once_are_not_possible(self):
         with self.guard.alone():
