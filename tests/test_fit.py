@@ -70,7 +70,7 @@ class Fit(VaultTest):
         self.guard.apply(plan, self.guard.look(plan).code)
         with open(self.at("log.md"), "ab") as f:
             f.write(b"- by hand\n")
-        self.assertIn("applied before, as set 0001", " ".join(self.guard.look(plan).notices))
+        self.assertIn("Already applied, as set 0001", " ".join(self.guard.look(plan).notices))
 
 
 class LeaveOut(VaultTest):
@@ -109,6 +109,26 @@ class LeaveOut(VaultTest):
         self.guard.apply(part, self.guard.look(part).code)
         self.assertEqual(self.guard.already(part), "0001")
         self.assertIsNone(self.guard.already(plan))
+
+    def test_parts_that_were_applied_before_are_named(self):
+        plan = self.both()
+        part = leave_out(plan, [(2, None)])
+        self.assertEqual(self.guard.done(plan), {})
+        self.guard.apply(part, self.guard.look(part).code)
+        done = self.guard.done(plan)
+        self.assertEqual(set(done.values()), {"0001"})
+        self.assertTrue(all(note == 1 for note, _ in done))
+        rest = leave_out(plan, list(done))
+        self.assertNotIn("twice", " ".join(self.guard.look(rest).notices))
+        self.guard.undo()
+        self.assertEqual(self.guard.done(plan), {})
+
+    def test_a_part_that_would_come_in_twice_gets_a_notice(self):
+        plan = self.plan({"note": "log.md", "action": "edit", "changes": [{"at_end": "- a"}, {"at_end": "- b"}]})
+        part = leave_out(plan, [(1, 2)])
+        self.guard.apply(part, self.guard.look(part).code)
+        self.assertEqual(self.guard.done(plan), {(1, 1): "0001"})
+        self.assertIn("Already applied, as set 0001: 1.1. Look whether it would come in twice.", self.guard.look(plan).notices)
 
 
 class Base(unittest.TestCase):

@@ -28,6 +28,11 @@ class Entry:
     number: int = 0     # its place in the plan, and those of its changes, as the person sees them
     numbers: list = field(default_factory=list)
 
+    @property
+    def parts(self):
+        """What a person can leave out one by one: the changes, or the whole note if it has none."""
+        return [(self.number, n) for n in self.numbers] or [(self.number, None)]
+
 
 @dataclass
 class Plan:

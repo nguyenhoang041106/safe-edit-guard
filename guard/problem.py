@@ -24,5 +24,9 @@ class Stopped(Problem):
     """The plan was fine, but the notes were not as expected, or a file could not be written."""
 
 
+class NoScreen(Exception):
+    """No window can be opened on this computer."""
+
+
 class Changed(Stopped):
     """Something changed between the preview and the yes, so the yes was for something else."""

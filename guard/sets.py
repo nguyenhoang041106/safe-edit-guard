@@ -17,7 +17,7 @@ from . import files
 from .changes import MARK, Misfits, edit, opcodes, read_text, rewrite, short, tell
 from .merge import Clash, merge
 from .place import Places
-from .problem import Changed, Conflicts, Problem, Stopped
+from .problem import Changed, Conflicts, Problem, Stopped, place
 
 UNFINISHED = ("applying", "undoing")
 
@@ -102,9 +102,10 @@ class Guard:
         done = self.already(plan)
         if done:
             notices.append(f"This very plan was already applied, as set {done}. The guard does not apply it a second time.")
-        elif any(s["plan"] == plan.sha and s["state"] == "applied" for s in self._records()):
-            number = next(s["id"] for s in reversed(self._records()) if s["plan"] == plan.sha and s["state"] == "applied")
-            notices.append(f"This plan was applied before, as set {number}, and its notes were changed since. Look whether something would come in twice.")
+        else:
+            before = self.done(plan)
+            for number in dict.fromkeys(before.values()):
+                notices.append(f"Already applied, as set {number}: {', '.join(place(at) for at in before if before[at] == number)}. Look whether it would come in twice.")
         self._warn_about_links(steps)
         what = [os.path.realpath(self.vault), plan.sha]
         what += [part for s in steps for part in (s.note, _sha(s.before), _sha(s.after))]
@@ -184,6 +185,15 @@ class Guard:
                 return s["id"]
         return None
 
+    def done(self, plan):
+        """The parts of the plan that are in the vault from an earlier set, each with the number of that set."""
+        found = {}
+        for s in self._records():
+            if s["state"] == "applied" and s.get("file") == files.sha(plan.raw):
+                out = {tuple(at) for at in s["left_out"]}
+                found.update({at: s["id"] for e in plan.notes for at in e.parts if at not in out and (e.number, None) not in out})
+        return found
+
     # Applying
 
     def apply(self, plan, code):
@@ -205,7 +215,7 @@ class Guard:
             raise Problem(f"The folder for undo has to be on the same drive as the vault: {self.keep}")
         numbers = [int(name[:4]) for name in os.listdir(self._sets()) if re.match(r"\d{4}$", name)]
         record = {"format": "edit-set", "version": 1, "id": f"{max(numbers, default=0) + 1:04d}", "title": work.plan.title, "made_by": work.plan.made_by,
-                  "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha, "left_out": work.plan.left_out,
+                  "made": datetime.datetime.now().isoformat(" ", "seconds"), "state": "applying", "plan": work.plan.sha, "file": files.sha(work.plan.raw), "left_out": work.plan.left_out,
                   "vault": self.vault, "folders": self._missing_folders(work.steps),
                   "notes": [{"note": s.note, "action": s.action, "why": s.why, "before": _sha(s.before), "after": _sha(s.after),
                              "date": s.date, "mode": s.mode, "created": s.created} for s in work.steps]}

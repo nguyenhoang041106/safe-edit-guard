@@ -1,4 +1,4 @@
-"""The commands. Without one, the program asks its questions instead."""
+"""The commands. Without one, the program opens its window instead."""
 import argparse
 import datetime
 import os
@@ -9,13 +9,13 @@ from . import VERSION, files
 from .make import make
 from .plan import leave_out, load
 from .preview import as_text, save_page, show
-from .problem import Conflicts, Problem, Stopped, place
+from .problem import Conflicts, NoScreen, Problem, Stopped, place
 from .sets import Guard
 
 DONE, STOPPED, UNUSABLE, PARTLY = 0, 1, 2, 3
 HELP = """Shows every change an AI wants to make to your notes as one plan, applies it as one set, and takes it back as one set.
 
-Without a command (F5 in Thonny) it asks what to do.
+Without a command (F5 in Thonny) it opens a window.
 Ends with 0: done, 1: stopped and nothing changed, 2: this plan or command cannot be used, 3: undone except notes that changed since."""
 
 
@@ -165,6 +165,11 @@ def start():
             stream.reconfigure(encoding="utf-8", errors="replace")
     if sys.argv[1:]:
         return main(sys.argv[1:])
-    from .questions import ask, open_page
-    ask(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "settings.json"), input, print, open_page)
+    settings = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "settings.json")
+    try:
+        from .window import run
+        run(settings)
+    except (ImportError, NoScreen):  # then the same with questions
+        from .questions import ask, open_page
+        ask(settings, input, print, open_page)
     return DONE

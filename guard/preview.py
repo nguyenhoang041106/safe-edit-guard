@@ -36,7 +36,7 @@ def as_text(work, whole=True):
            f"{summary(work)}.", *filter(None, [left_out(plan)]), *(f"! {show(n)}" for n in work.notices)]
     for s in work.steps:
         out += ["", f"{s.number}. {show(s.note)} ({VERBS[s.action]})", *[f"   {show(s.why)}"] * bool(s.why), *(f"   {n}" for n in numbered(s)), *(f"   ! {show(n)}" for n in s.notices)]
-        for block in _blocks(s) if whole else []:
+        for block in blocks(s) if whole else []:
             if isinstance(block, str):
                 out.append(f"   {block}")
                 continue
@@ -50,7 +50,7 @@ def as_page(work, vault):
     plan, out = work.plan, []
     for s in work.steps:
         rows = []
-        for block in _blocks(s):
+        for block in blocks(s):
             if isinstance(block, str):
                 rows.append(f'<tr class="gap"><td colspan="4">{e(block)}</td></tr>')
                 continue
@@ -96,7 +96,7 @@ def _lines(data):
     return lines[:-1] if lines[-1] == "" else lines
 
 
-def _blocks(step):
+def blocks(step):
     """Groups of rows (sign, old line number, new line number, parts), or a sentence where no lines can be shown."""
     old, new = _lines(step.before), _lines(step.after)
     rows = []

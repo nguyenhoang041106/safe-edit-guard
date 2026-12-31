@@ -6,8 +6,11 @@ import os
 import re
 import subprocess
 import sys
+import unittest
+from unittest import mock
 
 from guard.commands import main
+from guard.problem import NoScreen
 from tests.helpers import THREE, VaultTest
 
 PROGRAM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "safe_edit_guard.py")
@@ -120,6 +123,32 @@ class Commands(VaultTest):
     def test_as_a_program_with_letters_the_window_does_not_know(self):
         run = subprocess.run([sys.executable, PROGRAM, "preview", self.vault, self.file], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"})
         self.assertEqual(run.returncode, 0, run.stderr)
+
+
+class Start(unittest.TestCase):
+    """Without a command: the window, and the questions where no window can be opened."""
+
+    def start(self, window):
+        from guard.commands import start
+        said = io.StringIO()
+        with mock.patch.dict(sys.modules, {"guard.window": window}), mock.patch.object(sys, "argv", ["x"]), mock.patch("builtins.input", side_effect=EOFError), contextlib.redirect_stdout(said):
+            self.assertEqual(start(), 0)
+        return said.getvalue()
+
+    def test_the_window(self):
+        window = mock.Mock()
+        self.assertEqual(self.start(window), "")
+        self.assertTrue(window.run.call_args[0][0].endswith("settings.json"))
+
+    def test_questions_where_python_has_no_windows(self):
+        self.assertIn("No note is changed before you type yes", self.start(None))
+
+    def test_questions_where_there_is_no_screen(self):
+        self.assertIn("No note is changed before you type yes", self.start(mock.Mock(run=mock.Mock(side_effect=NoScreen("no display")))))
+
+    def test_other_mistakes_are_not_hidden(self):
+        with self.assertRaises(ValueError):
+            self.start(mock.Mock(run=mock.Mock(side_effect=ValueError)))
 
 
 class Questions(VaultTest):

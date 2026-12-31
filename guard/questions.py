@@ -1,13 +1,12 @@
-"""What the program asks when it is started without a command."""
-import json
-import os
+"""What the program asks where no window can be opened."""
 import pathlib
 import webbrowser
 
-from . import VERSION, files
+from . import VERSION
 from .commands import describe, read_plan, rescued, taken_back
-from .preview import as_text, save_page, show
+from .last import remember, remembered
 from .plan import leave_out
+from .preview import as_text, save_page, show
 from .problem import Changed, Conflicts, Problem, Stopped
 from .sets import Guard
 
@@ -47,10 +46,7 @@ def _path(text):
 
 
 def _vault(settings, answer, say):
-    try:
-        last = json.loads(files.read(settings) or b"{}").get("vault", "")
-    except (ValueError, AttributeError, OSError):
-        last = ""
+    last = remembered(settings)
     while True:
         path = _path(answer(f"Folder of the vault{f' (Enter for {last})' if last else ''}: ")) or last
         try:
@@ -58,10 +54,7 @@ def _vault(settings, answer, say):
         except Problem as e:
             say(show(str(e)))
             continue
-        try:
-            files.keep_whole(settings, json.dumps({"vault": guard.vault}, ensure_ascii=False).encode("utf-8"))
-        except OSError:
-            pass  # then it asks again next time
+        remember(settings, guard.vault)
         return guard
 
 
