@@ -52,6 +52,10 @@ class Load(unittest.TestCase):
             self.assertRegex(text, part)
         self.assertNotIn("g.md", text)
 
+    def test_refuses_a_number_without_end(self):
+        data = raw(notes=[{"note": "a.md", "action": "edit", "changes": [{"property": "p", "set": 7}]}]).replace(b"7}", b"1e999}")
+        self.refused(data, "not a plan")
+
     def test_unknown_fields_are_ignored_but_mentioned(self):
         plan = load(raw(colour="red", notes=[{"note": "a.md", "action": "edit", "changes": [{"find": "a", "replace": "b", "nth": 2}]}]))
         self.assertEqual(len(plan.notices), 2)

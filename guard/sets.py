@@ -181,7 +181,9 @@ class Guard:
         except files.Changed:
             why = f"{name} was changed by somebody else at this moment."
         except OSError as e:
-            why = f"{name if len(done) < len(work.steps) else 'A folder'} could not be written ({e.strerror}). Close programs that use it."
+            why = f"{name if len(done) < len(work.steps) else 'A folder'} could not be written ({e.strerror})."
+            if "read-only" not in str(e.strerror):
+                why += " Close programs that use it."
         if why is None:
             self._save(record, "applied")
             return record["id"]

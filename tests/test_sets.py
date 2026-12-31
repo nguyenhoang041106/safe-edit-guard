@@ -91,6 +91,11 @@ class AllOrNothing(VaultTest):
             self.assertEqual(self.guard.history(), [])
         self.apply(*THREE)
 
+    def test_a_read_only_note_is_not_blamed_on_open_programs(self):
+        with mock.patch("os.access", side_effect=lambda path, mode: "log.md" not in str(path)), self.assertRaises(Stopped) as caught:
+            self.apply(*THREE)
+        self.assertIn("log.md could not be written (it is marked as read-only). Nothing was changed.", str(caught.exception))
+
     def test_a_note_saved_just_before_its_turn_stays_and_the_others_go_back(self):
         before = self.state()
         with self.during(3, lambda: self.write("wiki/Đồ án.md", "mine\n")), self.assertRaisesRegex(Stopped, "Đồ án.*changed"):

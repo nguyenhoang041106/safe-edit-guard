@@ -1,6 +1,7 @@
 """Reads a plan. docs/PLAN-FORMAT.md describes the format."""
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -50,8 +51,11 @@ def load(raw):
     def no_number(text):
         raise ValueError(text)
 
+    def number(text):
+        return float(text) if math.isfinite(float(text)) else no_number(text)
+
     try:
-        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=once, parse_constant=no_number)
+        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=once, parse_constant=no_number, parse_float=number)
     except (ValueError, RecursionError) as e:
         raise Problem(f"This file is not a plan that can be read. {_where(e)}".strip()) from None
     if not isinstance(data, dict) or data.get("format") != "edit-plan":

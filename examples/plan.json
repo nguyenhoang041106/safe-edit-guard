@@ -1,0 +1,66 @@
+{
+  "format": "edit-plan",
+  "version": 1,
+  "title": "Record the second pump test",
+  "made_by": "A made-up chat",
+  "generated": "2026-12-31",
+  "notes": [
+    {
+      "note": "wiki/projects/Máy bơm tưới cây.md",
+      "action": "edit",
+      "fingerprint": "sha256:9326d86ce0848e16c118a2feb026aaa10348637360eb1eccba3d3750b9a601ff",
+      "why": "The second test gave other numbers, and the sensor is mounted.",
+      "changes": [
+        {
+          "property": "status",
+          "set": "testing"
+        },
+        {
+          "property": "updated",
+          "set": "2026-12-31"
+        },
+        {
+          "find": "needs 1.2 A at 12 V and gives 3 litres",
+          "replace": "needs 1.4 A at 12 V and gives 3.6 litres"
+        },
+        {
+          "after": "- Mount the sensor",
+          "add": "- Let it run for a week, see [[Thử máy bơm lần 2]]"
+        }
+      ]
+    },
+    {
+      "note": "wiki/projects/Thử máy bơm lần 2.md",
+      "action": "create",
+      "why": "The details of the test get a note of their own.",
+      "text": "---\ntype: result\ndate: 2026-12-31\n---\n# Thử máy bơm lần 2\n\n| Lần | Dòng điện | Lưu lượng |\n|---|---|---|\n| 1 | 1.2 A | 3.0 l/min |\n| 2 | 1.4 A | 3.6 l/min |\n\nBelongs to [[Máy bơm tưới cây]].\n"
+    },
+    {
+      "note": "index.md",
+      "action": "edit",
+      "why": "The new note should be found from the index.",
+      "changes": [
+        {
+          "after": "- [[Máy bơm tưới cây]]",
+          "add": "- [[Thử máy bơm lần 2]]"
+        }
+      ]
+    },
+    {
+      "note": "log.md",
+      "action": "edit",
+      "fingerprint": "sha256:3d4e8550196fe9b0464ad7823f55b48b4909cdfe9b182178b1c3884ed6357079",
+      "changes": [
+        {
+          "at_end": "- 2026-12-31 Second pump test recorded."
+        }
+      ]
+    },
+    {
+      "note": "inbox/old idea.md",
+      "action": "delete",
+      "fingerprint": "sha256:76319aa732caa4eaec09dd8b84ccfdaac3be6b6894a0b8cc533087477fbf2d6f",
+      "why": "The sensor replaced this idea."
+    }
+  ]
+}
